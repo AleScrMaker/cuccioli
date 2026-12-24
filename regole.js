@@ -14,6 +14,15 @@
   const SPECIE = { gatto: 'Gatto', cane: 'Cane', drago: 'Drago', germoglio: 'Germoglio',
     unicorno: 'Unicorno', fenice: 'Fenice', fantasmino: 'Fantasmino', yeti: 'Yeti' };
 
+  // Luoghi: ognuno ha il suo gioco. La casa cambia con la specie.
+  const LUOGHI = {
+    casa: { nome: 'Casa', gioco: 'coppie', titolo: 'Trova le coppie' },
+    prato: { nome: 'Prato', gioco: 'stelle', titolo: 'Stelle cadenti' },
+    parco: { nome: 'Parco', gioco: 'palla', titolo: 'Palla in aria' },
+    spiaggia: { nome: 'Spiaggia', gioco: 'corsa', titolo: 'Corsa sulla sabbia' }
+  };
+  const TANE = { gatto: 'la sua cesta', cane: 'la sua cesta', drago: 'la grotta del tesoro', germoglio: 'la serra', unicorno: 'la stalla', fenice: 'il nido', fantasmino: 'la soffitta', yeti: 'l’igloo' };
+
   // Ogni specie ha un piatto preferito, che dà più gioia
   const CIBI = {
     pappa: { nome: 'Pappa', fame: 32, gioia: 0, salute: 0, pulizia: -3 },
@@ -77,6 +86,9 @@
     { id: 'partite', testo: 'Gioca 2 partite', k: 'giochi', n: 2, premio: 20 },
     { id: 'stelle', testo: 'Raccogli 20 stelle', k: 'stelle', n: 20, premio: 25 },
     { id: 'nanna', testo: 'Mettilo a dormire', k: 'nanna', n: 1, premio: 10 },
+    { id: 'coppie', testo: 'Gioca a casa', k: 'gioco_coppie', n: 1, premio: 15 },
+    { id: 'palla', testo: 'Gioca a palla al parco', k: 'gioco_palla', n: 1, premio: 15 },
+    { id: 'corsa', testo: 'Corri sulla spiaggia', k: 'gioco_corsa', n: 1, premio: 15 },
     { id: 'saluti', testo: 'Saluta 2 volte in piazza', k: 'saluta', n: 2, premio: 20, dove: 'piazza' },
     { id: 'regali', testo: 'Regala una stella in piazza', k: 'dona', n: 1, premio: 25, dove: 'piazza' },
     { id: 'festa', testo: 'Gioca al gioco della festa', k: 'feste', n: 1, premio: 25, dove: 'festa' }
@@ -129,7 +141,7 @@
   }
 
   function create() {
-    return { v: 1, nome: '', specie: 'gatto', fase: 'uovo', crepe: 0, eta: 0, fame: 70, gioia: 70, energia: 85,
+    return { v: 1, nome: '', specie: 'gatto', luogo: 'prato', fase: 'uovo', crepe: 0, eta: 0, fame: 70, gioia: 70, energia: 85,
       pulizia: 90, salute: 100, dorme: false, bisogni: 0, prossimo: 4 * H, cura: 70, stelle: 0, record: 0, conta: {}, badge: [], album: [],
       monete: 0, armadio: [], indosso: {}, missione: null, prossimaMissione: 0, ultima: '' };
   }
@@ -147,6 +159,7 @@
     { id: 'missioni', nome: 'Tuttofare', come: 'Completa 10 missioni', ok: s => s.conta.missioni >= 10 },
     { id: 'moda', nome: 'Alla moda', come: 'Compra 3 accessori', ok: s => s.armadio.length >= 3 },
     { id: 'festa', nome: 'Spirito di festa', come: 'Gioca a un gioco delle feste', ok: s => s.conta.feste >= 1 },
+    { id: 'luoghi', nome: 'Esploratore', come: 'Gioca in tutti e 4 i luoghi', ok: s => Object.values(LUOGHI).every(l => s.conta['gioco_' + l.gioco] >= 1) },
     { id: 'album', nome: 'Collezionista', come: 'Riempi 4 caselle dell’album', ok: s => s.album.length >= 4 },
     { id: 'grande', nome: 'Tutto cresciuto', come: 'Accompagnalo all’età adulta', ok: adulto }
   ];
@@ -158,7 +171,7 @@
     return nuovi.length ? [{ ...s, badge: [...s.badge, ...nuovi.map(b => b.id)] }, nuovi] : [s, nuovi];
   }
   // Un nuovo uovo riparte da zero, ma ciò che il giocatore ha guadagnato resta
-  const TIENI = ['conta', 'badge', 'record', 'stelle', 'album', 'specie', 'monete', 'armadio', 'indosso', 'missione', 'prossimaMissione', 'ultima'];
+  const TIENI = ['conta', 'badge', 'record', 'stelle', 'album', 'specie', 'luogo', 'monete', 'armadio', 'indosso', 'missione', 'prossimaMissione', 'ultima'];
   const restart = s => TIENI.reduce((n, k) => ({ ...n, [k]: s[k] }), create());
 
   function step(s, m) {
@@ -202,6 +215,12 @@
       s.crepe++;
       if (s.crepe >= 5) { s.fase = 'neonato'; return [s, 'È nato!', true]; }
       return [s, s.crepe < 3 ? 'Qualcosa si muove…' : 'Ci siamo quasi!', true];
+    }
+    if (what === 'vai') {
+      if (!LUOGHI[value] || s.luogo === value) return [s, '', false];
+      if (s.dorme) return [s, `Shh, ${n} sta dormendo.`, false];
+      s.luogo = value;
+      return [s, value === 'casa' ? `Casa di ${n}: ${TANE[s.specie]}.` : `${n} è arrivato: ${LUOGHI[value].nome.toLowerCase()}.`, true];
     }
     if (what === 'compra') {
       const a = ACCESSORI[value];
@@ -257,6 +276,12 @@
       s.monete += monete; segna('giochi'); segna('feste');
       return [s, `Punti: ${value}. Hai guadagnato ${monete} monete.`, true];
     }
+    if (what === 'giocoLuogo') {
+      const { gioco, punti } = value, stelle = Math.min(12, punti);
+      s.gioia = clamp(s.gioia + 10 + stelle * 3); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4);
+      s.stelle += stelle; segna('stelle', stelle); segna('giochi'); segna('gioco_' + gioco);
+      return [s, stelle === 1 ? 'Hai vinto 1 stella.' : `Hai vinto ${stelle} stelle.`, true];
+    }
     if (what === 'puoGiocare') {
       if (s.energia < 12) return [s, `${n} è troppo stanco per giocare.`, false];
       return [s, '', true];
@@ -264,7 +289,7 @@
     if (what === 'giocato') {
       const best = value > s.record;
       s.gioia = clamp(s.gioia + 10 + value * 4); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4);
-      s.stelle += value; segna('stelle', value); segna('giochi'); s.record = Math.max(s.record, value);
+      s.stelle += value; segna('stelle', value); segna('giochi'); segna('gioco_stelle'); s.record = Math.max(s.record, value);
       return [s, `${value} ${value === 1 ? 'stella presa' : 'stelle prese'}${best ? ': nuovo record!' : '.'}`, true];
     }
     if (what === 'saluta') {
@@ -299,6 +324,6 @@
     return `${n} sta bene.`;
   }
 
-  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, CIBI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
+  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regole = api;
 })(typeof self !== 'undefined' ? self : this);

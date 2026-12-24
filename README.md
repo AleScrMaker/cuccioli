@@ -1,6 +1,6 @@
 # Cucciolo tascabile
 
-Animaletto virtuale in pixel art, giocabile dal browser su iPhone e Android e installabile sulla schermata Home.
+Animaletto virtuale in stile cartone, giocabile dal browser su iPhone e Android e installabile sulla schermata Home.
 
 ## Metterlo online
 1. In Supabase crea un progetto gratuito, apri **SQL Editor**, incolla `supabase.sql` ed esegui.
@@ -11,7 +11,8 @@ Aggiungendo `?prova` all'indirizzo compaiono tempo veloce e scelta di meteo, sta
 
 ## File
 - `regole.js`: regole del gioco, senza grafica (anche missioni, prezzi degli accessori e date delle feste)
-- `index.html`: grafica e comandi
+- `index.html`: schermate, comandi e minigiochi
+- `disegni.js`: tutta la grafica in stile cartone (animali, accessori, luoghi, meteo)
 - `rete.js`: salvataggi, piazza dal vivo e meteo
 - `supabase.js`: libreria Supabase (licenza MIT, in `supabase.LICENSE.txt`)
 
