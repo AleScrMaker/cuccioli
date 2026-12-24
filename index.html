@@ -42,7 +42,7 @@ footer button{flex:1 1 130px;background:var(--card);font-size:14px}
 footer button[aria-pressed=true]{background:var(--ink);color:#fff}
 #acts[hidden],#pz[hidden],#pick[hidden],#places[hidden],#food[hidden],#games[hidden],#quest[hidden]{display:none}
 #games{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}#games button{min-height:62px;font-size:14px;padding:4px 6px}#games button:last-child{background:var(--card)}
-#places{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#places button{font-size:clamp(12px,3.4vw,14px);letter-spacing:-.01em;padding:0;background:var(--card);border-radius:22px;box-shadow:none}#places button[aria-pressed=true]{background:var(--ink);color:#fff}
+#places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#places button{font-size:clamp(12px,3.4vw,14px);letter-spacing:-.01em;padding:0;background:var(--card);border-radius:22px;box-shadow:none}#places button[aria-pressed=true]{background:var(--ink);color:#fff}
 #quest{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px 10px 16px;font-size:14px;line-height:1.25}
 #quest strong{font-size:16px}#quest i{height:8px;border-radius:4px;background:#ecd5b4;overflow:hidden;grid-column:1/-1}#quest b{display:block;height:100%;background:#5a3a8c}#quest button{grid-row:1/3;grid-column:2;padding:0 14px;font-size:14px;box-shadow:none}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:16px;width:min(560px,calc(100% - 24px));max-height:88%}dialog::backdrop{background:rgba(40,8,14,.7)}
@@ -59,6 +59,7 @@ dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);paddi
 #tinte button{background:none;box-shadow:none;padding:0;display:grid;place-items:center}#tinte i{width:100%;max-width:32px;aspect-ratio:1;border-radius:50%;border:3px solid var(--card)}#tinte button[aria-pressed=true] i{box-shadow:0 0 0 4px var(--ink)}
 #pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #pick button{padding:6px 2px 8px;font-size:13px;background:var(--card)}#pick button[aria-pressed=true]{background:var(--sun)}
+#pick button[hidden]{display:none}#pick small{display:block;font-size:12px;color:#a8161c}
 #pick canvas{width:100%;max-width:64px;margin:auto;aspect-ratio:1}
 #try[hidden],#fast[hidden],#cod[hidden]{display:none}
 #extra{grid-column:1/-1;display:grid;gap:10px;color:#fff}#extra button{padding:0 16px}#extra a{color:#fff}
@@ -120,11 +121,11 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 </main>
 <dialog id="shop" aria-labelledby="st"><div class="testa"><h2 id="st">Negozio</h2><button id="sx">Chiudi</button></div><p><strong id="sm"></strong> Si guadagnano con le missioni e i giochi delle feste. Non si paga mai con soldi veri.</p><div id="items"></div></dialog>
 <dialog id="pers" aria-labelledby="pt"><div class="testa"><h2 id="pt">Personaggi</h2><button id="px">Chiudi</button></div><p>Chi cancelli non si può recuperare. Monete, accessori e badge restano.</p><div id="lista"></div></dialog>
-<script src="regole.js?v=8"></script>
-<script src="config.js?v=8"></script>
+<script src="regole.js?v=9"></script>
+<script src="config.js?v=9"></script>
 <script src="supabase.js"></script>
-<script src="rete.js?v=8"></script>
-<script src="disegni.js?v=8"></script>
+<script src="rete.js?v=9"></script>
+<script src="disegni.js?v=9"></script>
 <script>
 {
 const R=window.Regole,$=i=>document.getElementById(i),KEY='cucciolo-v1';
@@ -167,7 +168,8 @@ function ui(){
   put($('msg'),game?gameText():mode?mode.k=='bagno'?`Strofina ${s.nome} con la spugna: ${Math.min(100,Math.round(mode.p))}%`:`Tocca i germi! Ne restano ${mode.g.length}.`:Date.now()<msgEnd?msg:square?squareText():R.hint(s));
   for(const k in NL){const e=$('n-'+k),v=Math.round(k=='linea'?100-s.peso:s[k]);put(e.children[1],String(v));e.querySelector('b').style.width=v+'%';e.className=v<25?'low':''}
   if(menu&&(s.dorme||egg||square))menu=false;$('food').hidden=!menu;if(s.dorme||egg||square||game)pick2=false;$('games').hidden=!pick2;$('acts').hidden=!!square||egg||menu||pick2;$('pick').hidden=!egg||s.crepe>0;
-  for(const k in R.SPECIE)$('k-'+k).setAttribute('aria-pressed',s.specie==k);
+  if(egg){const f=feste();for(const k in R.SPECIE){const b=$('k-'+k),q=R.SPECIALI[k];b.setAttribute('aria-pressed',s.specie==k);if(!q)continue;
+    const x=f.find(y=>y.id==q);b.hidden=!x&&s.specie!=k;if(x){const d=R.scade(x,new Date());put(b.lastChild,`fino al ${d.getDate()}/${d.getMonth()+1}`)}else put(b.lastChild,'')}}
   $('tinte').hidden=$('pick').hidden;if(egg)tinte();
 $('pz').hidden=!square;
   const near=nearest(),o=others().length;
@@ -190,10 +192,10 @@ function medals(){
   const key=s.badge.join()+s.album.join();if(medals.key===key)return;medals.key=key;
   put($('mh'),`Badge: ${s.badge.length} di ${R.BADGE.length}`);
   put($('ah'),`Album: ${s.album.length} di ${Object.keys(R.SPECIE).length*2}`);$('album').innerHTML='';
-  for(const k in R.SPECIE)for(const f of['fiore','cactus']){const on=s.album.includes(k+'-'+f),d=document.createElement('div'),v=document.createElement('canvas');d.className=on?'':'no';d.append(v,on?`${R.SPECIE[k]} ${f=='fiore'?'radioso':'ribelle'}`:'Da crescere');$('album').append(d);D.still(v,{specie:k,fase:f})}
+  for(const k in R.SPECIE)for(const f of['fiore','cactus']){const on=s.album.includes(k+'-'+f),d=document.createElement('div'),v=document.createElement('canvas');d.className=on?'':'no';d.append(v,on?`${R.SPECIE[k]} ${f=='fiore'?'radioso':'ribelle'}`:R.SPECIALI[k]?'Solo a '+R.FESTE.find(x=>x.id==R.SPECIALI[k]).nome:'Da crescere');$('album').append(d);D.still(v,{specie:k,fase:f})}
   document.querySelector('#medals ul').innerHTML=R.BADGE.map((b,i)=>{const f=['#f4573f','#2f9e6e','#5a3a8c'][i%3];return`<li class="${s.badge.includes(b.id)?'on':''}"><svg viewBox="0 0 36 36" stroke="#4a1d22" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path fill="${f}" d="M9 2h7l4 12h-8zM27 2h-7l-4 12h8z"/><circle cx="18" cy="22" r="11" fill="#ffd23f"/><path fill="#fff6c9" stroke-width="1.6" d="M18 15.500l2 4.200 4.600.500-3.400 3.100.900 4.500-4.100-2.300-4.100 2.300.900-4.500-3.400-3.100 4.600-.500z"/></svg><strong>${b.nome}</strong><span>${s.badge.includes(b.id)?'Ottenuto':b.come}</span></li>`}).join('');
 }
-function act(k,v){const[n,t,ok]=R.act(s,k,v);s=n;say(t);medals();save(ok);ui();return ok}
+function act(k,v,x){const[n,t,ok]=R.act(s,k,v,x);s=n;say(t);medals();save(ok);ui();return ok}
 
 // Piazza: chi ha il gioco aperto adesso. Solo gesti, nessun testo libero oltre al nome.
 const seen=new Map(),MOODS=['dorme','malato','triste','felice','sereno'];
@@ -229,7 +231,7 @@ function hear(){
   }
   ui();
 }
-$('places').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(square){square=null;tell()}act('vai',b.dataset.l)});
+$('places').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(square){square=null;tell()}if(act('vai',b.dataset.l)&&b.dataset.l=='vacanza'){say(`${s.nome} è in vacanza: ${R.VACANZE[scene().st].nome}!`);ui()}});
 $('piazza').onclick=()=>{
   if(square)square=null;
   else if(s.dorme){say(`Shh, ${s.nome} sta dormendo.`);return}
@@ -241,8 +243,8 @@ $('p-dona').onclick=()=>{const n=nearest();if(n&&act('dona',n.nome))gesture('don
 $('p-festa').onclick=()=>gesture('ballo');
 
 const burst=(kind,x,y,n)=>{for(let i=0;i<n;i++)fx.push({kind,x:x+(Math.random()-.5)*26,y:y+(Math.random()-.5)*10,l:1,v:.25+Math.random()*.3})};
-$('pick').innerHTML=Object.keys(R.SPECIE).map(k=>`<button id="k-${k}"><canvas width="48" height="48" aria-hidden="true"></canvas>${R.SPECIE[k]}</button>`).join('');
-for(const k in R.SPECIE){$('k-'+k).onclick=()=>act('scegli',k)}
+$('pick').innerHTML=Object.keys(R.SPECIE).sort((a,b)=>!!R.SPECIALI[b]-!!R.SPECIALI[a]).map(k=>`<button id="k-${k}"><canvas width="48" height="48" aria-hidden="true"></canvas>${R.SPECIE[k]}${R.SPECIALI[k]?'<small></small>':''}</button>`).join('');
+for(const k in R.SPECIE){$('k-'+k).onclick=()=>act('scegli',k,feste().map(f=>f.id))}
 $('tinte').innerHTML='<span></span>'+Object.entries(R.COLORI).map(([k,n])=>`<button data-c="${k}" aria-label="${n}"><i></i></button>`).join('');
 $('tinte').querySelectorAll('button').forEach(b=>b.onclick=()=>act('colora',b.dataset.c));
 function tinte(){
@@ -259,7 +261,7 @@ for(const k in ICON)$('a-'+k).onclick=()=>{
     const ok=R.act(s,k)[2];if(!ok){act(k);return}
     mode=k=='cura'?{k:'germi',a:k,g:Array.from({length:8},(_,i)=>({a:i*.8,r:20+i%3*12,v:(i%2?1:-1)*(.5+i%3*.25),c:['#9468d8','#4fb573','#f2703d'][i%3]}))}:{k:'bagno',a:k,p:0,x:92,y:50,foam:[]};
     msgEnd=0;ui();return}
-  if(k=='gioca'){if(act('puoGiocare')){if(feste().length)pick2=true;else newGame()}ui();return}
+  if(k=='gioca'){if(act('puoGiocare')){if(feste().length||place()=='vacanza')pick2=true;else newGame()}ui();return}
   act(k);
 };
 // Festa in corso: dal mese prima. In prova si può scegliere.
@@ -282,15 +284,50 @@ function flip(k){
 }
 function kick(u){const g=game;g.vy=-2.05-Math.min(.5,g.score*.02);g.vx=(g.bx-u)*.09+(Math.random()-.5)*.5;g.score++;burst('spark',g.bx,g.by,2);ui()}
 function jump(){const g=game;if(g.h<=0){g.vh=2.55;g.h=.1}}
+// Vacanze: la meta segue la stagione, e durante una festa si aggiunge la sua corsa
+const siTocca=()=>!!(game.t||game.v||{}).tocca;
+function viaggi(){
+  const st=scene().st,g=R.VACANZE[st].giochi;
+  return[...g.map(x=>({...x,st})),...feste().map(f=>({...g[0],titolo:f.viaggio,st,festa:f.id}))];
+}
+function parti(v){pick2=false;msgEnd=0;game={v,kind:v.id,dur:20000,x:64,to:64,score:0,end:Date.now()+20000,st:[],next:0,k:1,s:0,colpo:0};ui()}
+const AIUTO={slitta:'Prendi i fiocchi, evita gli abeti',pupazzi:'Tocca i pupazzi, non i pinguini',mongolfiera:'Prendi i fiori, evita i nuvoloni',farfalle:'Tocca le farfalle, non le api',sottomarino:'Prendi le perle, evita le meduse',granchi:'Tocca i granchi, non i ricci',canoa:'Prendi le castagne, evita le rocce',funghi:'Tocca i porcini, non quelli rossi'};
+const PRENDI={natale:'i regali',valentino:'i cuori',carnevale:'le maschere',pasqua:'le uova',ferragosto:'i gelati',halloween:'i fantasmi'};
+const viaggioText=v=>`Punti: ${game.score}. ${v.festa?`Prendi ${PRENDI[v.festa]}, ${AIUTO[v.id].split(', ')[1]}`:AIUTO[v.id]}.`;
+function arrivo(){const g=game;game=null;act('giocoLuogo',{gioco:g.v.id,punti:g.score,vacanza:g.v.st,festa:g.v.festa});burst(g.v.festa?'coin':'spark',64,56,6)}
+// Si guida col dito, a destra e a sinistra
+function guida(){
+  const n=Date.now(),g=game,id=g.v.id,su=id=='mongolfiera',v=1+(g.dur-(g.end-n))/g.dur*.6,py=su?100:68;
+  g.x+=(g.to-g.x)*Math.min(1,.16*g.k);g.s+=1.1*v*g.k;
+  if(n>g.next){g.st.push({x:18+Math.random()*92,y:su?-8:122,bad:Math.random()<.42});g.next=n+520/v}
+  g.st=g.st.filter(o=>{o.y+=(su?1.1:-1.1)*v*g.k;const dx=Math.abs(o.x-g.x),hit=su?o.y>28&&o.y<98&&dx<(o.y<64?18:12):Math.abs(o.y-py+8)<11&&dx<(o.bad?14:18);
+    if(hit){g.score=Math.max(0,g.score+(o.bad?-2:1));if(o.bad)g.colpo=n+700;else burst('spark',o.x,o.y,3);ui();return false}return o.y>-10&&o.y<124});
+  D.percorso(id,g.s,scene().ora=='notte');g.st.forEach(o=>D.trovato(id,o,g.v.festa));
+  if(n>g.colpo||Math.floor(n/90)%2){D.mezzo(id,g.x,py);D.pet(g.x,py-1,me({scala:.52,umore:n<g.colpo?'triste':'felice'}));D.mezzo(id,g.x,py,true)}
+  D.bar((g.end-n)/g.dur);if(n>g.end)arrivo();
+}
+// Si tocca quello che spunta
+function spunta(){
+  const n=Date.now(),g=game,id=g.v.id,vola=id=='farfalle',righe=vola?[42,66,90]:[70,92];
+  if(n>g.next){const posti=[18,41,64,87,110].flatMap(x=>righe.map(y=>[x,y])).filter(([x,y])=>!g.st.some(o=>o.ox==x&&o.oy==y));
+    if(posti.length){const[x,y]=posti[Math.floor(Math.random()*posti.length)];g.st.push({x,y,ox:x,oy:y,b:n,bad:Math.random()<.28})}g.next=n+430}
+  g.st=g.st.filter(o=>n-o.b<1700);
+  for(const y of righe)for(const x of[18,41,64,87,110])D.buca(id,x,y+8);
+  for(const o of[...g.st].sort((a,b)=>a.oy-b.oy)){const a=n-o.b;if(vola&&!calm){o.x=o.ox+Math.sin(a/260)*6;o.y=o.oy-a/170}else if(!vola)o.y=o.oy+4-(calm?4:Math.min(1,a/140,(1700-a)/140)*6);D.trovato(id,o)}
+  D.bar((g.end-n)/g.dur);if(n>g.end)arrivo();
+}
 function gamesUi(){
-  const f=feste(),key=place()+f.map(x=>x.id);if(gamesUi.key===key)return;gamesUi.key=key;
+  const f=feste(),va=place()=='vacanza',key=place()+f.map(x=>x.id)+(va?scene().st:'');if(gamesUi.key===key)return;gamesUi.key=key;
+  if(va){
+    const V=viaggi();$('games').innerHTML=V.map((x,i)=>`<button id="g-v${i}">${x.titolo}</button>`).join('')+'<button id="g-no">Indietro</button>';
+    V.forEach((x,i)=>$('g-v'+i).onclick=()=>parti(x));$('g-no').onclick=()=>{pick2=false;ui()};return}
   $('games').innerHTML='<button id="g-luogo">'+R.LUOGHI[place()].titolo+'</button>'+f.map(x=>`<button id="g-${x.id}">${x.gioco}</button>`).join('')+'<button id="g-no">Indietro</button>';
   $('g-luogo').onclick=()=>newGame();
   f.forEach(x=>{$('g-'+x.id).onclick=()=>newGame(x)});
   $('g-no').onclick=()=>{pick2=false;ui()};
 }
 const HELP={natale:'Prendi i regali, evita il carbone',valentino:'Prendi i cuori, evita quelli spezzati',carnevale:'Prendi le maschere, evita i gavettoni',ferragosto:'Prendi i gelati, evita i ricci',pasqua:'Tocca le uova, non i pulcini',halloween:'Tocca i fantasmi, non le zucche'};
-const gameText=()=>game.t?`Punti: ${game.score}. ${HELP[game.t.id]}.`:{stelle:`Stelle: ${game.score}. Tocca a sinistra o a destra.`,coppie:`Coppie: ${game.score} di 6. Gira due carte uguali.`,palla:`Tocchi: ${game.score}. Tocca la palla prima che cada.`,corsa:`Punti: ${game.score}. Tocca per saltare i granchi.`}[game.kind];
+const gameText=()=>game.v?viaggioText(game.v):game.t?`Punti: ${game.score}. ${HELP[game.t.id]}.`:{stelle:`Stelle: ${game.score}. Tocca a sinistra o a destra.`,coppie:`Coppie: ${game.score} di 6. Gira due carte uguali.`,palla:`Tocchi: ${game.score}. Tocca la palla prima che cada.`,corsa:`Punti: ${game.score}. Tocca per saltare i granchi.`}[game.kind];
 
 function questUi(){
   gamesUi();
@@ -331,7 +368,7 @@ function persUi(){
   testo('h3','In gioco');
   if(egg)testo('p','C’è un uovo: nessun personaggio da cancellare.');
   else riga({specie:s.specie,fase:s.fase,colore:s.colore,peso:s.peso},s.nome||'Senza nome',`${R.SPECIE[s.specie]}, ${STAGE[s.fase]}. Se lo cancelli ricominci da un uovo.`,()=>{
-    s=R.restart(s);game=mode=null;menu=false;square=null;tell();msgEnd=0;fast=false;save(true);ui();$('menu').scrollTop=0;$('pers').close()});
+    s=R.restart(s,feste().map(f=>f.id));game=mode=null;menu=false;square=null;tell();msgEnd=0;fast=false;save(true);ui();$('menu').scrollTop=0;$('pers').close()});
   testo('h3','Nell’album');
   if(!s.album.length)testo('p','Ancora nessuno: ci entrano i personaggi diventati adulti.');
   for(const f of s.album){
@@ -351,11 +388,11 @@ function done(){const k=mode.a;mode=null;act(k);burst(k=='cura'?'heart':'spark',
 function rub(x,y,d){mode.x=x;mode.y=y;if(Math.abs(x-64)<28&&y>45&&y<104){mode.p+=d;if(mode.foam.length<34&&Math.random()<.5)mode.foam.push([x+Math.random()*8-4,y+Math.random()*8-4,2+Math.floor(Math.random()*3)])}if(mode.p>=100)done();ui()}
 const germAt=g=>{const t=calm?0:Date.now()/900;return[64+Math.cos(g.a+t*g.v)*g.r*1.25,56+Math.sin(g.a+t*g.v)*g.r]};
 function squash(i){const[x,y]=germAt(mode.g[i]);burst('spark',x,y,3);mode.g.splice(i,1);if(!mode.g.length)done();ui()}
-cv.onpointermove=e=>{if(!mode||mode.k!='bagno'||e.pointerType=='mouse'&&!e.buttons)return;const[x,y]=at(e);rub(x,y,Math.min(4,Math.hypot(x-mode.x,y-mode.y)*.22))};
+cv.onpointermove=e=>{if(game&&game.v&&!game.v.tocca&&e.buttons){game.to=Math.max(14,Math.min(114,at(e)[0]));return}if(!mode||mode.k!='bagno'||e.pointerType=='mouse'&&!e.buttons)return;const[x,y]=at(e);rub(x,y,Math.min(4,Math.hypot(x-mode.x,y-mode.y)*.22))};
 cv.onpointerdown=e=>{
   const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width;
   if(mode){const[u,v]=at(e);if(mode.k=='bagno'){cv.setPointerCapture(e.pointerId);rub(u,v,3)}else{let k=-1,m=15;mode.g.forEach((g,i)=>{const[p,q]=germAt(g),d=Math.hypot(p-u,q-v);if(d<m){m=d;k=i}});if(k>=0)squash(k)}return}
-  if(game&&game.t&&game.t.tocca){const[u,v]=at(e);let k=-1,m=14;game.st.forEach((o,i)=>{const d=Math.hypot(o.x-u,o.y-v);if(d<m){m=d;k=i}});if(k>=0)take(k);return}
+  if(game&&siTocca()){const[u,v]=at(e);let k=-1,m=14;game.st.forEach((o,i)=>{const d=Math.hypot(o.x-u,o.y-v);if(d<m){m=d;k=i}});if(k>=0)take(k);return}
   if(game&&game.kind=='coppie'){const[u,v]=at(e);game.sel=-1;flip(game.cards.findIndex(q=>Math.abs(q.x-u)<14&&Math.abs(q.y-v)<14.5));return}
   if(game&&game.kind=='palla'){const[u,v]=at(e);if(Math.hypot(game.bx-u,game.by-v)<17)kick(u);return}
   if(game&&game.kind=='corsa'){jump();return}
@@ -365,7 +402,7 @@ cv.onpointerdown=e=>{
   if(!s.dorme){burst('heart',64,56,2);if(s.nome){s=R.act(s,'coccola')[0];ui()}}
 };
 addEventListener('keydown',e=>{if(!game||e.target.tagName=='INPUT')return;if(game.cards){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];if(d){e.preventDefault();game.sel=(Math.max(0,game.sel)+(game.sel<0?0:d)+12)%12}return}if(game.kind=='corsa')return;if(e.key=='ArrowLeft')game.to=Math.max(14,game.x-26);if(e.key=='ArrowRight')game.to=Math.min(114,game.x+26)});
-cv.tabIndex=0;cv.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(mode){mode.k=='bagno'?rub(64,75,20):squash(0);return}if(game&&game.t&&game.t.tocca){const i=game.st.findIndex(o=>!o.bad);if(i>=0)take(i);return}if(game){if(game.cards)flip(game.sel);if(game.kind=='palla'&&game.by>45)kick(game.bx+(game.bx-64)*.12);if(game.kind=='corsa')jump();return}if(s.fase=='uovo')act('tocca')}};
+cv.tabIndex=0;cv.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(mode){mode.k=='bagno'?rub(64,75,20):squash(0);return}if(game&&siTocca()){const i=game.st.findIndex(o=>!o.bad);if(i>=0)take(i);return}if(game){if(game.cards)flip(game.sel);if(game.kind=='palla'&&game.by>45)kick(game.bx+(game.bx-64)*.12);if(game.kind=='corsa')jump();return}if(s.fase=='uovo')act('tocca')}};
 $('name').onsubmit=e=>{$('menu').scrollTop=0;e.preventDefault();const n=$('nome').value.trim();if(!n)return;s={...s,nome:n};$('nome').value='';say(`Ciao, ${n}!`);save(true);ui()};
 $('fast').onclick=()=>{fast=!fast;say(fast?'Un secondo vale dieci minuti.':'Il tempo torna normale.')};
 
@@ -418,6 +455,7 @@ function run(){
   D.bar((g.end-n)/g.dur);if(n>g.end)over();
 }
 function play(){
+  if(game.v)return game.v.tocca?spunta():guida();
   if(game.t)return party();
   if(game.kind!='stelle')return{coppie:pairs,palla:volley,corsa:run}[game.kind]();
   const n=Date.now(),g=game;

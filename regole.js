@@ -12,7 +12,11 @@
   const AGE = { bambino: 24 * H, ragazzo: 48 * H, adulto: 72 * H };
 
   const SPECIE = { gatto: 'Gatto', cane: 'Cane', drago: 'Drago', germoglio: 'Germoglio',
-    unicorno: 'Unicorno', fenice: 'Fenice', fantasmino: 'Fantasmino', yeti: 'Yeti', tartaruga: 'Tartaruga', topo: 'Topo' };
+    unicorno: 'Unicorno', fenice: 'Fenice', fantasmino: 'Fantasmino', yeti: 'Yeti', tartaruga: 'Tartaruga', topo: 'Topo', renna: 'Renna', coniglio: 'Coniglio' };
+  // Personaggi delle feste: si scelgono solo nel periodo della loro festa, poi chi li ha li tiene
+  const SPECIALI = { renna: 'natale', coniglio: 'pasqua', fantasmino: 'halloween' };
+  const aperte = () => holidays(new Date()).map(f => f.id);
+  const libera = (specie, feste = aperte()) => Object.hasOwn(SPECIE, specie) && (!SPECIALI[specie] || feste.includes(SPECIALI[specie]));
   // Colore del manto: si sceglie prima della nascita. Vuoto = quello naturale della specie.
   const COLORI = { '': 'Naturale', bianco: 'Bianco', grigio: 'Grigio', nero: 'Nero', marrone: 'Marrone', miele: 'Miele', rosa: 'Rosa', azzurro: 'Azzurro', verde: 'Verde', viola: 'Viola' };
   // Peso in più, da 0 a 100: sale mangiando senza fame, scende giocando
@@ -23,9 +27,17 @@
     casa: { nome: 'Casa', gioco: 'coppie', titolo: 'Trova le coppie' },
     prato: { nome: 'Prato', gioco: 'stelle', titolo: 'Stelle cadenti' },
     parco: { nome: 'Parco', gioco: 'palla', titolo: 'Palla in aria' },
-    spiaggia: { nome: 'Spiaggia', gioco: 'corsa', titolo: 'Corsa sulla sabbia' }
+    spiaggia: { nome: 'Spiaggia', gioco: 'corsa', titolo: 'Corsa sulla sabbia' },
+    vacanza: { nome: 'Vacanza' }
   };
-  const TANE = { gatto: 'la sua cesta', cane: 'la sua cesta', drago: 'la grotta del tesoro', germoglio: 'la serra', unicorno: 'la stalla', fenice: 'il nido', fantasmino: 'la soffitta', yeti: 'l’igloo', tartaruga: 'il laghetto', topo: 'la tana dentro il muro' };
+  // La meta della vacanza cambia con la stagione. "tocca": si toccano le cose che spuntano, altrimenti si guida.
+  const VACANZE = {
+    inverno: { nome: 'settimana bianca', giochi: [{ id: 'slitta', titolo: 'Discesa in slitta' }, { id: 'pupazzi', titolo: 'Pupazzi di neve', tocca: true }] },
+    primavera: { nome: 'gita tra i tulipani', giochi: [{ id: 'mongolfiera', titolo: 'Volo in mongolfiera' }, { id: 'farfalle', titolo: 'Caccia alle farfalle', tocca: true }] },
+    estate: { nome: 'isola tropicale', giochi: [{ id: 'sottomarino', titolo: 'Giro in sottomarino' }, { id: 'granchi', titolo: 'Acchiappa i granchi', tocca: true }] },
+    autunno: { nome: 'baita nel bosco', giochi: [{ id: 'canoa', titolo: 'Giù per il fiume' }, { id: 'funghi', titolo: 'Cerca i funghi', tocca: true }] }
+  };
+  const TANE = { gatto: 'la sua cesta', cane: 'la sua cesta', drago: 'la grotta del tesoro', germoglio: 'la serra', unicorno: 'la stalla', fenice: 'il nido', fantasmino: 'la soffitta', yeti: 'l’igloo', tartaruga: 'il laghetto', topo: 'la tana dentro il muro', renna: 'la stalla del Polo Nord', coniglio: 'la tana sotto il prato' };
 
   // Ogni specie ha un piatto preferito, che dà più gioia
   const CIBI = {
@@ -34,7 +46,7 @@
     dolce: { nome: 'Dolcetto', fame: 10, gioia: 14, salute: -3, pulizia: -6 }
   };
   const PREFERITO = { gatto: 'pappa', cane: 'pappa', drago: 'dolce', germoglio: 'carota',
-    unicorno: 'dolce', fenice: 'carota', fantasmino: 'dolce', yeti: 'pappa', tartaruga: 'carota', topo: 'dolce' };
+    unicorno: 'dolce', fenice: 'carota', fantasmino: 'dolce', yeti: 'pappa', tartaruga: 'carota', topo: 'dolce', renna: 'carota', coniglio: 'carota' };
 
   // Accessori: si comprano solo con le monete finte del gioco. Con "festa" si vendono solo in quel periodo.
   const ACCESSORI = {
@@ -64,13 +76,18 @@
   const carnival = y => { const p = easter(y); return new Date(y, p.getMonth(), p.getDate() - 47); };
   // Ogni gioco a tema si apre un mese prima della festa e chiude "dopo" giorni più tardi.
   const FESTE = [
-    { id: 'natale', nome: 'Natale', gioco: 'Acchiappa i regali', giorno: y => new Date(y, 11, 25), dopo: 12 },
-    { id: 'valentino', nome: 'San Valentino', gioco: 'Pioggia di cuori', giorno: y => new Date(y, 1, 14), dopo: 0 },
-    { id: 'carnevale', nome: 'Carnevale', gioco: 'Maschere al volo', giorno: carnival, dopo: 0 },
-    { id: 'pasqua', nome: 'Pasqua', gioco: 'Caccia alle uova', tocca: true, giorno: easter, dopo: 1 },
-    { id: 'ferragosto', nome: 'Ferragosto', gioco: 'Gelati in spiaggia', giorno: y => new Date(y, 7, 15), dopo: 0 },
-    { id: 'halloween', nome: 'Halloween', gioco: 'Acchiappafantasmi', tocca: true, giorno: y => new Date(y, 9, 31), dopo: 1 }
+    { id: 'natale', nome: 'Natale', gioco: 'Acchiappa i regali', viaggio: 'Corsa dei regali', giorno: y => new Date(y, 11, 25), dopo: 12 },
+    { id: 'valentino', nome: 'San Valentino', gioco: 'Pioggia di cuori', viaggio: 'Corsa dei cuori', giorno: y => new Date(y, 1, 14), dopo: 0 },
+    { id: 'carnevale', nome: 'Carnevale', gioco: 'Maschere al volo', viaggio: 'Corsa in maschera', giorno: carnival, dopo: 0 },
+    { id: 'pasqua', nome: 'Pasqua', gioco: 'Caccia alle uova', viaggio: 'Corsa delle uova', tocca: true, giorno: easter, dopo: 1 },
+    { id: 'ferragosto', nome: 'Ferragosto', gioco: 'Gelati in spiaggia', viaggio: 'Corsa dei gelati', giorno: y => new Date(y, 7, 15), dopo: 0 },
+    { id: 'halloween', nome: 'Halloween', gioco: 'Acchiappafantasmi', viaggio: 'Corsa stregata', tocca: true, giorno: y => new Date(y, 9, 31), dopo: 1 }
   ];
+  // Ultimo giorno del periodo in corso (o del prossimo)
+  function scade(f, d) {
+    const oggi = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return [-1, 0, 1].map(k => { const g = f.giorno(oggi.getFullYear() + k); return new Date(g.getFullYear(), g.getMonth(), g.getDate() + f.dopo); }).find(x => x >= oggi);
+  }
   // Le feste aperte in un giorno: possono essere più di una, come Carnevale e San Valentino.
   function holidays(d) {
     const oggi = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -93,6 +110,7 @@
     { id: 'coppie', testo: 'Gioca a casa', k: 'gioco_coppie', n: 1, premio: 15 },
     { id: 'palla', testo: 'Gioca a palla al parco', k: 'gioco_palla', n: 1, premio: 15 },
     { id: 'corsa', testo: 'Corri sulla spiaggia', k: 'gioco_corsa', n: 1, premio: 15 },
+    { id: 'vacanza', testo: 'Gioca in vacanza', k: 'vacanze', n: 1, premio: 20 },
     { id: 'saluti', testo: 'Saluta 2 volte in piazza', k: 'saluta', n: 2, premio: 20, dove: 'piazza' },
     { id: 'regali', testo: 'Regala una stella in piazza', k: 'dona', n: 1, premio: 25, dove: 'piazza' },
     { id: 'festa', testo: 'Gioca al gioco della festa', k: 'feste', n: 1, premio: 25, dove: 'festa' }
@@ -163,7 +181,9 @@
     { id: 'missioni', nome: 'Tuttofare', come: 'Completa 10 missioni', ok: s => s.conta.missioni >= 10 },
     { id: 'moda', nome: 'Alla moda', come: 'Compra 3 accessori', ok: s => s.armadio.length >= 3 },
     { id: 'festa', nome: 'Spirito di festa', come: 'Gioca a un gioco delle feste', ok: s => s.conta.feste >= 1 },
-    { id: 'luoghi', nome: 'Esploratore', come: 'Gioca in tutti e 4 i luoghi', ok: s => Object.values(LUOGHI).every(l => s.conta['gioco_' + l.gioco] >= 1) },
+    { id: 'luoghi', nome: 'Esploratore', come: 'Gioca in tutti e 4 i luoghi', ok: s => Object.values(LUOGHI).every(l => !l.gioco || s.conta['gioco_' + l.gioco] >= 1) },
+    { id: 'vacanza', nome: 'Valigia pronta', come: 'Gioca 5 partite in vacanza', ok: s => s.conta.vacanze >= 5 },
+    { id: 'giramondo', nome: 'Giramondo', come: 'Vai in vacanza in tutte le stagioni', ok: s => Object.keys(VACANZE).every(v => s.conta['vacanza_' + v] >= 1) },
     { id: 'album', nome: 'Collezionista', come: 'Riempi 4 caselle dell’album', ok: s => s.album.length >= 4 },
     { id: 'grande', nome: 'Tutto cresciuto', come: 'Accompagnalo all’età adulta', ok: adulto }
   ];
@@ -176,7 +196,11 @@
   }
   // Un nuovo uovo riparte da zero, ma ciò che il giocatore ha guadagnato resta
   const TIENI = ['conta', 'badge', 'record', 'stelle', 'album', 'specie', 'luogo', 'monete', 'armadio', 'indosso', 'missione', 'prossimaMissione', 'ultima'];
-  const restart = s => TIENI.reduce((n, k) => ({ ...n, [k]: s[k] }), create());
+  function restart(s, feste) {
+    const n = TIENI.reduce((n, k) => ({ ...n, [k]: s[k] }), create());
+    if (!libera(n.specie, feste)) n.specie = create().specie;
+    return n;
+  }
 
   function step(s, m) {
     const r = RATE[s.dorme ? 'dorme' : 'sveglio'], h = m / H;
@@ -206,12 +230,12 @@
   }
 
   // Ogni azione restituisce [nuovo stato, messaggio, riuscita]
-  function act(state, what, value) {
+  function act(state, what, value, feste) {
     const s = { ...state, conta: { ...state.conta } };
     const segna = (k, q = 1) => { s.conta[k] = (s.conta[k] || 0) + q; };
     const n = s.nome || 'Il cucciolo';
     if (what === 'scegli') {
-      if (s.fase !== 'uovo' || !SPECIE[value]) return [s, '', false];
+      if (s.fase !== 'uovo' || !libera(value, feste)) return [s, '', false];
       s.specie = value;
       return [s, `${SPECIE[value]}: tocca l’uovo per farlo nascere.`, true];
     }
@@ -230,6 +254,7 @@
       if (!LUOGHI[value] || s.luogo === value) return [s, '', false];
       if (s.dorme) return [s, `Shh, ${n} sta dormendo.`, false];
       s.luogo = value;
+      if (value === 'vacanza') return [s, `${n} è in vacanza!`, true];
       return [s, value === 'casa' ? `Casa di ${n}: ${TANE[s.specie]}.` : `${n} è arrivato: ${LUOGHI[value].nome.toLowerCase()}.`, true];
     }
     // Toglie dall'album un personaggio cresciuto; quello in gioco si cancella con restart
@@ -296,9 +321,11 @@
       return [s, `Punti: ${value}. Hai guadagnato ${monete} monete.`, true];
     }
     if (what === 'giocoLuogo') {
-      const { gioco, punti } = value, stelle = Math.min(12, punti);
+      const { gioco, punti, vacanza, festa } = value, stelle = Math.min(12, punti);
       s.gioia = clamp(s.gioia + 10 + stelle * 3); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE);
       s.stelle += stelle; segna('stelle', stelle); segna('giochi'); segna('gioco_' + gioco);
+      if (vacanza) { segna('vacanze'); segna('vacanza_' + vacanza); }
+      if (festa) { segna('feste'); s.monete += stelle; return [s, `Hai vinto ${stelle} ${stelle === 1 ? 'stella' : 'stelle'} e altrettante monete.`, true]; }
       return [s, stelle === 1 ? 'Hai vinto 1 stella.' : `Hai vinto ${stelle} stelle.`, true];
     }
     if (what === 'puoGiocare') {
@@ -344,6 +371,6 @@
     return `${n} sta bene.`;
   }
 
-  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
+  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regole = api;
 })(typeof self !== 'undefined' ? self : this);
