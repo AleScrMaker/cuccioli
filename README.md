@@ -9,6 +9,8 @@ Animaletto virtuale in stile cartone, giocabile dal browser su iPhone e Android 
 
 Aggiungendo `?prova` all'indirizzo compaiono tempo veloce e scelta di meteo, stagione, ora e festa.
 
+Quando cambi un file `.js`, aumenta il numero `?v=` in `index.html`: così i telefoni non mescolano versioni vecchie e nuove.
+
 ## File
 - `regole.js`: regole del gioco, senza grafica (anche missioni, prezzi degli accessori e date delle feste)
 - `index.html`: schermate, comandi e minigiochi
