@@ -547,6 +547,50 @@
       if (gioco === 'mongolfiera') { if (!davanti) { L('M-28 -20 -36 -112M28 -20 36 -112', K, 2.6); const d = 'M-20 -94C-66 -120 -62 -200 0 -202 62 -200 66 -120 20 -94Z'; S(d, '#f0568c', 0); clip(d, () => { P('M-14 -210H14V-90H-14Z', '#ffd23f'); P('M-70 -210H-42V-90H-70ZM42 -210H70V-90H42Z', '#9468d8'); alpha(.4, () => E(-30, -170, 8, 18, '#ffffff', 0, .4)); }); L(d, K, 3.5); } else { S('M-34 -24H34L28 12H-28Z', '#d99a63', 3.5); L('M-31 -10H31M-29 2H29M-14 -23 -12 11M14 -23 12 11', '#9a6237', 2.6); } }
     });
   }
+  /* Neve: pupazzo della settimana, battaglia, consegne */
+  function pupazzone(x, y, fase, k = 1) {
+    at(x * U, y * U, k, () => {
+      const B = '#ffffff', o = '#cfe3ef', palla = (y, a, b) => { E(0, y, a, b, B, 4); clip(`M${-a} ${y}A${a} ${b} 0 1 0 ${a} ${y}A${a} ${b} 0 1 0 ${-a} ${y}Z`, () => E(a * .55, y + b * .3, a * .7, b * 1.05, o)); E(0, y, a, b, null, 4); };
+      alpha(.25, () => E(0, 2, 46, 8, '#27306a'));
+      if (!fase) { S('M-34 2C-34 -10 -20 -16 -10 -14 -4 -24 12 -22 14 -12 26 -14 36 -8 34 2Z', B, 4); return; }
+      if (fase >= 5) L('M-22 -76 -52 -98M-44 -92 -54 -86M-44 -92 -46 -106M22 -76 52 -98M44 -92 54 -86M44 -92 46 -106', K, 7), L('M-22 -76 -52 -98M-44 -92 -54 -86M-44 -92 -46 -106M22 -76 52 -98M44 -92 54 -86M44 -92 46 -106', '#9a6237', 3);
+      palla(-28, 38, 32); if (fase >= 2) palla(-74, 28, 25); if (fase >= 3) palla(-111, 22, 20);
+      if (fase >= 4) { for (const a of [-8, 8]) E(a, -115, 3, 3.6, K); S('M0 -111 20 -106 0 -104Z', '#ff8f3a', 2.6); L('M-9 -100Q0 -94 8 -99', K, 2.8); for (const b of [-80, -68]) E(0, b, 3, 3, K); alpha(.7, () => { E(-14, -106, 4, 2.6, '#ff9aa0'); E(14, -100, 4, 2.6, '#ff9aa0'); }); }
+      if (fase >= 5) { S('M-22 -97Q0 -86 22 -97L23 -87Q0 -76 -23 -87Z', '#e0363b', 3); S('M8 -86 20 -90 24 -66 12 -64Z', '#e0363b', 3); L('M12 -70 23 -72', '#ffd23f', 3); }
+      if (fase >= 6) { E(0, -127, 27, 6, '#3b2a3f', 3.5); S('M-17 -128 -19 -160Q0 -166 19 -160L17 -128Q0 -122 -17 -128Z', '#3b2a3f', 3.5); P('M-17 -138Q0 -132 17 -138L16 -130Q0 -124 -16 -130Z', '#e0363b'); }
+    });
+  }
+  function quadro(cv, fase) {
+    const keep = c, kc = calm; calm = true; cv.width = 170; cv.height = 200; c = cv.getContext('2d'); c.lineJoin = c.lineCap = 'round'; c.translate(85, 184); pupazzone(0, 0, fase, 1); c = keep; calm = kc;
+  }
+  const muretto = (x, y, k = 1) => at(x * U, y * U, k, () => { S('M-46 4V-18Q-46 -26 -38 -26H38Q46 -26 46 -18V4Z', '#eef8fc', 3.5); L('M-46 -10H46M-16 -26V-10M16 -26V-10M-30 -10V4M0 -10V4M30 -10V4', '#a9c9de', 2.4); });
+  const palladineve = (x, y, r) => { E(x * U, y * U, r, r, '#ffffff', 3); E(x * U + r * .3, y * U + r * .3, r * .5, r * .5, '#cfe3ef'); };
+  function schizzo(p) { alpha(Math.min(1, p * 2), () => { for (const [x, y, r] of [[90, 90, 44], [210, 70, 34], [160, 170, 52], [262, 180, 38], [50, 200, 32]]) { E(x, y, r, r * .9, '#ffffff'); for (let i = 0; i < 6; i++) E(x + Math.cos(i * 1.05) * r * 1.25, y + Math.sin(i * 1.05) * r * 1.2, r * .24, r * .24, '#ffffff'); } }); }
+  // Notte della vigilia: cielo, luna e colline che scorrono
+  function vigilia(s) {
+    const g = c.createLinearGradient(0, 0, 0, 280); g.addColorStop(0, '#1f1c55'); g.addColorStop(1, '#6a5ab0'); c.fillStyle = g; c.fillRect(0, 0, 320, 280);
+    for (let i = 0; i < 26; i++) E((i * 73) % 316, (i * 47) % 150, 1 + i % 2, 1 + i % 2, '#fff6c9');
+    E(262, 58, 24, 24, '#fff3c4'); E(254, 52, 5, 4, '#f1dfa0'); E(270, 66, 4, 3, '#f1dfa0');
+    for (let i = 0; i < 4; i++) E(((i * 130 - s * .8) % 520 + 520) % 520 - 90, 262, 100, 62, '#8f8fcf');
+    c.fillStyle = '#dfe6fb'; c.fillRect(0, 256, 320, 24); L('M0 256H320', K, 3);
+  }
+  // Casa col camino; preso: regalo già arrivato
+  const casina = (x, tipo, preso) => at(x * U, 258, 1, () => {
+    const h = 62 + tipo % 3 * 12, f = ['#c9574c', '#4f8f8a', '#c98a3f', '#7a5fae'][tipo % 4];
+    S(`M-34 0V${-h}H34V0Z`, f, 3.5); S(`M-8 ${-h - 22}H16V${-h - 52}H-8Z`, '#a5605a', 3.5); S(`M-12 ${-h - 50}H20V${-h - 60}H-12Z`, '#ffffff', 3);
+    S(`M-46 ${-h + 6} 0 ${-h - 34} 46 ${-h + 6}Z`, '#ffffff', 3.5); for (const a of [-18, 18]) S(`M${a - 8} ${-h + 18}H${a + 8}V${-h + 34}H${a - 8}Z`, preso ? '#ffe27a' : '#4a4570', 2.6); S('M-9 0V-24H9V0Z', '#6b4a32', 3);
+    if (preso) at(4, -h - 74, .7, () => S(HEART, '#f4435a', 3));
+  });
+  const tettoY = tipo => (258 - (62 + tipo % 3 * 12) - 60) / U;
+  const pacco = (x, y) => at(x * U, y * U, .62, () => { lw = 3; THING.regalo(); lw = 5; });
+  // Slitta in volo: davanti la renna, in cassetta Babbo Natale; il cucciolo si disegna tra le due parti
+  function slittona(x, y, davanti) {
+    at(x * U, y * U, 1, () => {
+      if (!davanti) { S('M-52 2C-64 -20 -58 -40 -46 -40 -38 -26 30 -26 40 -40 54 -40 56 -14 48 2Z', '#a81e26', 3.5); return; }
+      at(24, -22, 1, () => { S('M-15 10C-18 -14 18 -14 15 10Z', '#e0363b', 3.2); E(0, -18, 12, 12, '#ffd9bf', 3); S('M-13 -16C-14 6 14 6 13 -16 8 -10 -8 -10 -13 -16Z', '#ffffff', 2.8); for (const a of [-4, 4]) E(a, -20, 1.8, 2.2, K); E(0, -15, 2.6, 2, '#f08a80'); S('M-14 -24C-10 -44 10 -44 20 -32L14 -24Z', '#e0363b', 3); S('M-15 -28H15V-22H-15Z', '#ffffff', 2.6); E(21, -31, 4.6, 4.6, '#ffffff', 2.4); });
+      S('M-56 -14H50C54 4 44 10 32 10H-40C-52 10 -58 0 -56 -14Z', '#e0363b', 3.5); L('M-46 -3H42', '#ffd23f', 3.5); L('M-54 18H40C54 18 60 10 54 2', K, 7); L('M-54 18H40C54 18 60 10 54 2', '#ffd23f', 3); L('M50 -8 92 -14', K, 3);
+    });
+  }
   const COPPIE = { natale: ['regalo', 'carbone'], valentino: ['cuore', 'spezzato'], carnevale: ['mascherina', 'gavettone'], ferragosto: ['gelato', 'riccio'], pasqua: ['uovo', 'pulcino'], halloween: ['fantasma', 'zucca'] };
   const thing = (f, o) => at(o.x * U, o.y * U, 1.05, () => { lw = 3; THING[COPPIE[f][+!!o.bad]](); lw = 5; });
   const hole = (x, y, f) => { S(`M${x * U - 24} ${y * U}Q${x * U} ${y * U - 9} ${x * U + 24} ${y * U}Q${x * U} ${y * U + 12} ${x * U - 24} ${y * U}Z`, f === 'pasqua' ? '#5fb85a' : '#6b4a32', 2.8); };
@@ -594,6 +638,6 @@
   }
   window.Disegni = {
     usa(ctx, fermo) { c = ctx; calm = fermo; },
-    sky, weather, pet, egg, star, heart, coin, poop, fence, thing, hole, plate, bath, germs, bar, still, bed, ball, crab, shell, card, veil, LETTO, aperta, tinta, trovato, buca, percorso, mezzo
+    sky, weather, pet, egg, star, heart, coin, poop, fence, thing, hole, plate, bath, germs, bar, still, bed, ball, crab, shell, card, veil, LETTO, aperta, tinta, trovato, buca, percorso, mezzo, pupazzone, quadro, muretto, palladineve, schizzo, vigilia, casina, tettoY, pacco, slittona
   };
 })();

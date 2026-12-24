@@ -98,8 +98,24 @@
   const INSIEME = {
     gara: { nome: 'Gara di stelle', dur: 20000, come: 'chi ne prende di più vince' },
     barattolo: { nome: 'Barattolo di stelle', dur: 20000, squadra: 13, come: 'tutti insieme per riempirlo' },
+    palle: { nome: 'Palle di neve', dur: 25000, stagione: 'inverno', come: 'colpisci gli amici e abbassati in tempo' },
+    consegne: { nome: 'Aiuta Babbo Natale', dur: 25000, squadra: 8, festa: 'natale', come: 'tutti insieme a consegnare i regali' },
     coppie: { nome: 'Sfida delle coppie', dur: 45000, come: 'chi ne trova di più vince' }
   };
+  // Il pupazzo della settimana: ognuno aggiunge le palle di neve vinte giocando.
+  // In rete c'è un conteggio per giocatore e vale sempre il più alto, così due invii insieme non si cancellano.
+  const PUPAZZO = { fasi: [5, 12, 20, 26, 33, 40], premio: 40 };
+  const lunedi = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7); return `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`; };
+  function unisci(dati, io) {
+    const g = {};
+    for (const [id, v] of Object.entries((dati && typeof dati === 'object' && dati.g) || {}).slice(0, 40)) {
+      if (/^[a-z0-9]{8}$/.test(id) && v && Number.isFinite(v.n) && v.n > 0) g[id] = { nome: String(v.nome || 'Ospite').slice(0, 12), n: Math.min(999, Math.round(v.n)) };
+    }
+    const manca = !!(io && io.n > 0 && (!g[io.id] || g[io.id].n < io.n));
+    if (manca) g[io.id] = { nome: io.nome, n: io.n };
+    const totale = Object.values(g).reduce((a, v) => a + v.n, 0);
+    return { g, manca, totale, fase: PUPAZZO.fasi.filter(x => totale >= x).length, finito: totale >= PUPAZZO.fasi[5] };
+  }
   // Classifica: punti, poi il più veloce. A pari merito stesso posto.
   function classifica(l) {
     const o = [...l].sort((a, b) => b.v - a.v || a.t - b.t);
@@ -184,7 +200,8 @@
   function create() {
     return { v: 1, nome: '', specie: 'gatto', colore: '', peso: 0, luogo: 'prato', fase: 'uovo', crepe: 0, eta: 0, fame: 70, gioia: 70, energia: 85,
       pulizia: 90, salute: 100, dorme: false, bisogni: 0, prossimo: 4 * H, cura: 70, stelle: 0, record: 0, conta: {}, badge: [], album: [],
-      monete: 0, armadio: [], indosso: {}, missione: null, prossimaMissione: 0, ultima: '' };
+      monete: 0, armadio: [], indosso: {}, missione: null, prossimaMissione: 0, ultima: '',
+      neve: 0, pupazzo: { sett: '', id: '', n: 0, premio: false } };
   }
 
   const adulto = s => s.fase === 'fiore' || s.fase === 'cactus';
@@ -204,6 +221,7 @@
     { id: 'vacanza', nome: 'Valigia pronta', come: 'Gioca 5 partite in vacanza', ok: s => s.conta.vacanze >= 5 },
     { id: 'giramondo', nome: 'Giramondo', come: 'Vai in vacanza in tutte le stagioni', ok: s => Object.keys(VACANZE).every(v => s.conta['vacanza_' + v] >= 1) },
     { id: 'insieme', nome: 'Gioco di squadra', come: 'Gioca 3 partite con gli amici', ok: s => s.conta.insieme >= 3 },
+    { id: 'pupazzo', nome: 'Naso di carota', come: 'Completa un pupazzo di neve con gli amici', ok: s => s.conta.pupazzi >= 1 },
     { id: 'album', nome: 'Collezionista', come: 'Riempi 4 caselle dell’album', ok: s => s.album.length >= 4 },
     { id: 'grande', nome: 'Tutto cresciuto', come: 'Accompagnalo all’età adulta', ok: adulto }
   ];
@@ -215,7 +233,7 @@
     return nuovi.length ? [{ ...s, badge: [...s.badge, ...nuovi.map(b => b.id)] }, nuovi] : [s, nuovi];
   }
   // Un nuovo uovo riparte da zero, ma ciò che il giocatore ha guadagnato resta
-  const TIENI = ['conta', 'badge', 'record', 'stelle', 'album', 'specie', 'luogo', 'monete', 'armadio', 'indosso', 'missione', 'prossimaMissione', 'ultima'];
+  const TIENI = ['conta', 'badge', 'record', 'stelle', 'album', 'specie', 'luogo', 'monete', 'armadio', 'indosso', 'missione', 'prossimaMissione', 'ultima', 'neve', 'pupazzo'];
   function restart(s, feste) {
     const n = TIENI.reduce((n, k) => ({ ...n, [k]: s[k] }), create());
     if (!libera(n.specie, feste)) n.specie = create().specie;
@@ -258,6 +276,17 @@
       if (s.fase !== 'uovo' || !libera(value, feste)) return [s, '', false];
       s.specie = value;
       return [s, `${SPECIE[value]}: tocca l’uovo per farlo nascere.`, true];
+    }
+    if (what === 'neve') {
+      if (s.neve < 1) return [s, 'Gioca una partita per avere palle di neve.', false];
+      const p = s.pupazzo.sett === value.sett ? s.pupazzo : { sett: value.sett, id: s.pupazzo.id || value.id, n: 0, premio: false }, q = s.neve;
+      s.pupazzo = { ...p, n: p.n + q }; s.neve = 0; s.gioia = clamp(s.gioia + 3); segna('neve', q);
+      return [s, q === 1 ? 'Hai aggiunto 1 palla di neve!' : `Hai aggiunto ${q} palle di neve!`, true];
+    }
+    if (what === 'pupazzoFinito') {
+      if (!s.pupazzo.n || s.pupazzo.premio) return [s, '', false];
+      s.pupazzo = { ...s.pupazzo, premio: true }; s.monete += PUPAZZO.premio; segna('pupazzi');
+      return [s, `Pupazzo finito! +${PUPAZZO.premio} monete a chi ha aiutato.`, true];
     }
     if (what === 'colora') {
       if (s.fase !== 'uovo' || !Object.hasOwn(COLORI, value)) return [s, '', false];
@@ -336,13 +365,13 @@
     }
     if (what === 'festeggiato') {
       const monete = Math.min(15, Math.floor(value / 2));
-      s.gioia = clamp(s.gioia + 10 + value * 2); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE);
+      s.gioia = clamp(s.gioia + 10 + value * 2); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE); s.neve = Math.min(15, s.neve + (what === 'insieme' ? 2 : 1));
       s.monete += monete; segna('giochi'); segna('feste');
       return [s, `Punti: ${value}. Hai guadagnato ${monete} monete.`, true];
     }
     if (what === 'giocoLuogo') {
       const { gioco, punti, vacanza, festa } = value, stelle = Math.min(12, punti);
-      s.gioia = clamp(s.gioia + 10 + stelle * 3); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE);
+      s.gioia = clamp(s.gioia + 10 + stelle * 3); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE); s.neve = Math.min(15, s.neve + (what === 'insieme' ? 2 : 1));
       s.stelle += stelle; segna('stelle', stelle); segna('giochi'); segna('gioco_' + gioco);
       if (vacanza) { segna('vacanze'); segna('vacanza_' + vacanza); }
       if (festa) { segna('feste'); s.monete += stelle; return [s, `Hai vinto ${stelle} ${stelle === 1 ? 'stella' : 'stelle'} e altrettante monete.`, true]; }
@@ -350,7 +379,7 @@
     }
     if (what === 'insieme') {
       const { punti, premio } = value, stelle = Math.min(12, punti);
-      s.gioia = clamp(s.gioia + 15 + stelle * 2); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE);
+      s.gioia = clamp(s.gioia + 15 + stelle * 2); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE); s.neve = Math.min(15, s.neve + (what === 'insieme' ? 2 : 1));
       s.stelle += stelle; s.monete += premio; segna('stelle', stelle); segna('giochi'); segna('insieme');
       return [s, '', true];
     }
@@ -360,7 +389,7 @@
     }
     if (what === 'giocato') {
       const best = value > s.record;
-      s.gioia = clamp(s.gioia + 10 + value * 4); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE);
+      s.gioia = clamp(s.gioia + 10 + value * 4); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE); s.neve = Math.min(15, s.neve + (what === 'insieme' ? 2 : 1));
       s.stelle += value; segna('stelle', value); segna('giochi'); segna('gioco_stelle'); s.record = Math.max(s.record, value);
       return [s, `${value} ${value === 1 ? 'stella presa' : 'stelle prese'}${best ? ': nuovo record!' : '.'}`, true];
     }
@@ -397,6 +426,6 @@
     return `${n} sta bene.`;
   }
 
-  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, FRASI, AUGURI, INSIEME, classifica, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
+  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, FRASI, AUGURI, INSIEME, PUPAZZO, lunedi, unisci, classifica, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regole = api;
 })(typeof self !== 'undefined' ? self : this);

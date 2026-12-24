@@ -23,6 +23,16 @@
     }
   } : null;
 
+  // Pupazzo della settimana: una riga condivisa, con un nome uguale per tutti
+  const riga = sett => `pupazzo${sett}neve0`;
+  const pupazzo = attiva ? {
+    leggi: sett => salvataggio.leggi(riga(sett)),
+    async scrivi(sett, dati) {
+      const { error } = await sb.rpc('scrivi_salvataggio', { p_codice: riga(sett), p_dati: dati });
+      if (error) throw error;
+    }
+  } : null;
+
   // Presenze: ogni scheda aperta è un partecipante
   function piazza() {
     if (!attiva) return null;
@@ -59,7 +69,7 @@
   }
 
   window.Rete = {
-    attiva, salvataggio, piazza, meteo, meteoDaCodice, valido,
+    attiva, salvataggio, pupazzo, piazza, meteo, meteoDaCodice, valido,
     codice: () => codice,
     usaCodice(c) { codice = c; try { localStorage.setItem(KEY, c); } catch {} }
   };
