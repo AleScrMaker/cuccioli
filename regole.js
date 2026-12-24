@@ -34,6 +34,7 @@
     cuffie: { nome: 'Cuffie', posto: 'testa', prezzo: 100 },
     babbo: { nome: 'Berretto di Natale', posto: 'testa', prezzo: 45, festa: 'natale' },
     cuori: { nome: 'Occhiali a cuore', posto: 'viso', prezzo: 45, festa: 'valentino' },
+    maschera: { nome: 'Maschera', posto: 'viso', prezzo: 45, festa: 'carnevale' },
     orecchie: { nome: 'Orecchie da coniglio', posto: 'testa', prezzo: 45, festa: 'pasqua' },
     paglia: { nome: 'Cappello di paglia', posto: 'testa', prezzo: 45, festa: 'ferragosto' },
     strega: { nome: 'Cappello da strega', posto: 'testa', prezzo: 45, festa: 'halloween' }
@@ -46,21 +47,25 @@
     const m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
     return new Date(y, Math.floor(n / 31) - 1, n % 31 + 1);
   }
+  // Martedì grasso, 47 giorni prima di Pasqua
+  const carnival = y => { const p = easter(y); return new Date(y, p.getMonth(), p.getDate() - 47); };
   // Ogni gioco a tema si apre un mese prima della festa e chiude "dopo" giorni più tardi.
   const FESTE = [
     { id: 'natale', nome: 'Natale', gioco: 'Acchiappa i regali', giorno: y => new Date(y, 11, 25), dopo: 12 },
     { id: 'valentino', nome: 'San Valentino', gioco: 'Pioggia di cuori', giorno: y => new Date(y, 1, 14), dopo: 0 },
+    { id: 'carnevale', nome: 'Carnevale', gioco: 'Maschere al volo', giorno: carnival, dopo: 0 },
     { id: 'pasqua', nome: 'Pasqua', gioco: 'Caccia alle uova', tocca: true, giorno: easter, dopo: 1 },
     { id: 'ferragosto', nome: 'Ferragosto', gioco: 'Gelati in spiaggia', giorno: y => new Date(y, 7, 15), dopo: 0 },
     { id: 'halloween', nome: 'Halloween', gioco: 'Acchiappafantasmi', tocca: true, giorno: y => new Date(y, 9, 31), dopo: 1 }
   ];
-  function holiday(d) {
+  // Le feste aperte in un giorno: possono essere più di una, come Carnevale e San Valentino.
+  function holidays(d) {
     const oggi = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-    return FESTE.find(f => [oggi.getFullYear() - 1, oggi.getFullYear()].some(y => {
+    return FESTE.filter(f => [oggi.getFullYear() - 1, oggi.getFullYear()].some(y => {
       const g = f.giorno(y), fine = new Date(y, g.getMonth(), g.getDate() + f.dopo);
       const ultimo = new Date(y, g.getMonth(), 0).getDate();
       return oggi >= new Date(y, g.getMonth() - 1, Math.min(g.getDate(), ultimo)) && oggi <= fine;
-    })) || null;
+    }));
   }
 
   // Missioni: ne arriva una alla volta. "k" è il contatore che la fa avanzare.
@@ -294,6 +299,6 @@
     return `${n} sta bene.`;
   }
 
-  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, CIBI, ACCESSORI, FESTE, MISSIONI, holiday, easter, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
+  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, CIBI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regole = api;
 })(typeof self !== 'undefined' ? self : this);
