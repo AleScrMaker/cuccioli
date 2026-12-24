@@ -9,10 +9,14 @@
     sveglio: { fame: -8, gioia: -7, energia: -6, pulizia: -4 },
     dorme: { fame: -4, gioia: -2, energia: 14, pulizia: -2 }
   };
-  const AGE = { bambino: 24 * H, adulto: 72 * H };
+  const AGE = { bambino: 24 * H, ragazzo: 48 * H, adulto: 72 * H };
 
   const SPECIE = { gatto: 'Gatto', cane: 'Cane', drago: 'Drago', germoglio: 'Germoglio',
-    unicorno: 'Unicorno', fenice: 'Fenice', fantasmino: 'Fantasmino', yeti: 'Yeti', tartaruga: 'Tartaruga' };
+    unicorno: 'Unicorno', fenice: 'Fenice', fantasmino: 'Fantasmino', yeti: 'Yeti', tartaruga: 'Tartaruga', topo: 'Topo' };
+  // Colore del manto: si sceglie prima della nascita. Vuoto = quello naturale della specie.
+  const COLORI = { '': 'Naturale', bianco: 'Bianco', grigio: 'Grigio', nero: 'Nero', marrone: 'Marrone', miele: 'Miele', rosa: 'Rosa', azzurro: 'Azzurro', verde: 'Verde', viola: 'Viola' };
+  // Peso in più, da 0 a 100: sale mangiando senza fame, scende giocando
+  const SAZIO = 75, INGRASSA = { pappa: 12, carota: 6, dolce: 18 }, DIMAGRISCE = 20;
 
   // Luoghi: ognuno ha il suo gioco. La casa cambia con la specie.
   const LUOGHI = {
@@ -21,7 +25,7 @@
     parco: { nome: 'Parco', gioco: 'palla', titolo: 'Palla in aria' },
     spiaggia: { nome: 'Spiaggia', gioco: 'corsa', titolo: 'Corsa sulla sabbia' }
   };
-  const TANE = { gatto: 'la sua cesta', cane: 'la sua cesta', drago: 'la grotta del tesoro', germoglio: 'la serra', unicorno: 'la stalla', fenice: 'il nido', fantasmino: 'la soffitta', yeti: 'l’igloo', tartaruga: 'il laghetto' };
+  const TANE = { gatto: 'la sua cesta', cane: 'la sua cesta', drago: 'la grotta del tesoro', germoglio: 'la serra', unicorno: 'la stalla', fenice: 'il nido', fantasmino: 'la soffitta', yeti: 'l’igloo', tartaruga: 'il laghetto', topo: 'la tana dentro il muro' };
 
   // Ogni specie ha un piatto preferito, che dà più gioia
   const CIBI = {
@@ -30,7 +34,7 @@
     dolce: { nome: 'Dolcetto', fame: 10, gioia: 14, salute: -3, pulizia: -6 }
   };
   const PREFERITO = { gatto: 'pappa', cane: 'pappa', drago: 'dolce', germoglio: 'carota',
-    unicorno: 'dolce', fenice: 'carota', fantasmino: 'dolce', yeti: 'pappa', tartaruga: 'carota' };
+    unicorno: 'dolce', fenice: 'carota', fantasmino: 'dolce', yeti: 'pappa', tartaruga: 'carota', topo: 'dolce' };
 
   // Accessori: si comprano solo con le monete finte del gioco. Con "festa" si vendono solo in quel periodo.
   const ACCESSORI = {
@@ -141,7 +145,7 @@
   }
 
   function create() {
-    return { v: 1, nome: '', specie: 'gatto', luogo: 'prato', fase: 'uovo', crepe: 0, eta: 0, fame: 70, gioia: 70, energia: 85,
+    return { v: 1, nome: '', specie: 'gatto', colore: '', peso: 0, luogo: 'prato', fase: 'uovo', crepe: 0, eta: 0, fame: 70, gioia: 70, energia: 85,
       pulizia: 90, salute: 100, dorme: false, bisogni: 0, prossimo: 4 * H, cura: 70, stelle: 0, record: 0, conta: {}, badge: [], album: [],
       monete: 0, armadio: [], indosso: {}, missione: null, prossimaMissione: 0, ultima: '' };
   }
@@ -188,7 +192,8 @@
     if (s.dorme && s.energia >= 100) s.dorme = false;
     if (!s.dorme && s.energia <= 0) s.dorme = true;
     if (s.fase === 'neonato' && s.eta >= AGE.bambino) s.fase = 'bambino';
-    if (s.fase === 'bambino' && s.eta >= AGE.adulto) s.fase = s.cura >= 50 ? 'fiore' : 'cactus';
+    if (s.fase === 'bambino' && s.eta >= AGE.ragazzo) s.fase = 'ragazzo';
+    if (s.fase === 'ragazzo' && s.eta >= AGE.adulto) s.fase = s.cura >= 50 ? 'fiore' : 'cactus';
   }
 
   // Fa passare i minuti indicati. Un'assenza conta al massimo tre giorni.
@@ -209,6 +214,11 @@
       if (s.fase !== 'uovo' || !SPECIE[value]) return [s, '', false];
       s.specie = value;
       return [s, `${SPECIE[value]}: tocca l’uovo per farlo nascere.`, true];
+    }
+    if (what === 'colora') {
+      if (s.fase !== 'uovo' || !Object.hasOwn(COLORI, value)) return [s, '', false];
+      s.colore = value;
+      return [s, `Colore: ${COLORI[value].toLowerCase()}.`, true];
     }
     if (what === 'tocca') {
       if (s.fase !== 'uovo') return [s, '', false];
@@ -259,11 +269,14 @@
     }
     if (s.dorme) return [s, `Shh, ${n} sta dormendo.`, false];
     if (what === 'mangia') {
-      if (s.fame > 92) return [s, `${n} è sazio.`, false];
+      if (s.peso >= 100) return [s, `${n} è pienissimo: ora fallo giocare.`, false];
+      const troppo = s.fame >= SAZIO;
+      if (troppo) s.peso = clamp(s.peso + (INGRASSA[value] || INGRASSA.pappa));
       const c = CIBI[value] || CIBI.pappa, ama = PREFERITO[s.specie] === value;
       for (const k of ['fame', 'gioia', 'salute', 'pulizia']) s[k] = clamp(s[k] + c[k]);
       if (ama) s.gioia = clamp(s.gioia + 10);
       segna('mangia'); if (CIBI[value]) segna('cibo_' + value);
+      if (troppo) return [s, `${n} non aveva fame: così ingrassa.`, true];
       return [s, ama ? 'Gnam! È il suo piatto preferito.' : 'Gnam!', true];
     }
     if (what === 'coccola') {
@@ -272,13 +285,13 @@
     }
     if (what === 'festeggiato') {
       const monete = Math.min(15, Math.floor(value / 2));
-      s.gioia = clamp(s.gioia + 10 + value * 2); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4);
+      s.gioia = clamp(s.gioia + 10 + value * 2); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE);
       s.monete += monete; segna('giochi'); segna('feste');
       return [s, `Punti: ${value}. Hai guadagnato ${monete} monete.`, true];
     }
     if (what === 'giocoLuogo') {
       const { gioco, punti } = value, stelle = Math.min(12, punti);
-      s.gioia = clamp(s.gioia + 10 + stelle * 3); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4);
+      s.gioia = clamp(s.gioia + 10 + stelle * 3); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE);
       s.stelle += stelle; segna('stelle', stelle); segna('giochi'); segna('gioco_' + gioco);
       return [s, stelle === 1 ? 'Hai vinto 1 stella.' : `Hai vinto ${stelle} stelle.`, true];
     }
@@ -288,7 +301,7 @@
     }
     if (what === 'giocato') {
       const best = value > s.record;
-      s.gioia = clamp(s.gioia + 10 + value * 4); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4);
+      s.gioia = clamp(s.gioia + 10 + value * 4); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE);
       s.stelle += value; segna('stelle', value); segna('giochi'); segna('gioco_stelle'); s.record = Math.max(s.record, value);
       return [s, `${value} ${value === 1 ? 'stella presa' : 'stelle prese'}${best ? ': nuovo record!' : '.'}`, true];
     }
@@ -321,9 +334,10 @@
     if (s.energia < 25) return `${n} ha sonno.`;
     if (s.bisogni || s.pulizia < 25) return 'C’è da pulire.';
     if (s.gioia < 40) return `${n} si annoia.`;
+    if (s.peso >= 40) return `${n} è ingrassato: fallo giocare per dimagrire.`;
     return `${n} sta bene.`;
   }
 
-  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
+  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regole = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -53,7 +53,9 @@ dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);paddi
 #food{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#food button{min-height:62px;font-size:14px;padding:4px 2px}#food button:last-child{background:var(--card)}
 #album{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:20px}
 #album div{background:#fff;border:3px solid #c98a1b;border-radius:12px;text-align:center;font-size:13px;line-height:1.2;padding:4px 4px 8px}#album canvas{width:100%;aspect-ratio:1}#album .no{border-color:#ecd5b4}#album .no canvas{filter:brightness(0);opacity:.16}
-#pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#tinte{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;color:#fff}#tinte[hidden]{display:none}#tinte span{grid-column:1/-1;font-size:14px}
+#tinte button{background:none;box-shadow:none;padding:0;display:grid;place-items:center}#tinte i{width:100%;max-width:32px;aspect-ratio:1;border-radius:50%;border:3px solid var(--card)}#tinte button[aria-pressed=true] i{box-shadow:0 0 0 4px var(--ink)}
+#pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #pick button{padding:6px 2px 8px;font-size:13px;background:var(--card)}#pick button[aria-pressed=true]{background:var(--sun)}
 #pick canvas{width:100%;max-width:64px;margin:auto;aspect-ratio:1}
 #try[hidden],#fast[hidden],#cod[hidden]{display:none}
@@ -91,6 +93,7 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 <div id="menu">
 <div id="side">
 <div id="places" role="group" aria-label="Dove andare"></div>
+<div id="tinte" role="group" aria-label="Colore del manto"></div>
 <div id="pick" role="group" aria-label="Scegli l’animale"></div>
 <div id="acts"></div>
 <div id="food" hidden></div>
@@ -114,11 +117,11 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 </div>
 </main>
 <dialog id="shop" aria-labelledby="st"><div id="sh"><h2 id="st">Negozio</h2><button id="sx">Chiudi</button></div><p><strong id="sm"></strong> Si guadagnano con le missioni e i giochi delle feste. Non si paga mai con soldi veri.</p><div id="items"></div></dialog>
-<script src="regole.js?v=6"></script>
-<script src="config.js?v=6"></script>
+<script src="regole.js?v=7"></script>
+<script src="config.js?v=7"></script>
 <script src="supabase.js"></script>
-<script src="rete.js?v=6"></script>
-<script src="disegni.js?v=6"></script>
+<script src="rete.js?v=7"></script>
+<script src="disegni.js?v=7"></script>
 <script>
 {
 const R=window.Regole,$=i=>document.getElementById(i),KEY='cucciolo-v1';
@@ -133,7 +136,7 @@ const ICON={
  cura:'<path fill="#fff" d="M11 3h10v8h8v10h-8v8H11v-8H3V11h8z"/><path fill="#e0363b" stroke="none" d="M14 8h4v6h6v4h-6v6h-4v-6H8v-4h6z"/>'};
 const LAB={mangia:'Mangia',gioca:'Gioca',pulisci:'Pulisci',dormi:'Dormi',cura:'Cura'};
 $('acts').innerHTML=Object.keys(ICON).map(k=>`<button id="a-${k}"><svg viewBox="0 0 32 32" stroke="#4a1d22" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]}</svg><span>${LAB[k]}</span></button>`).join('');
-const NL={fame:'Sazietà',gioia:'Gioia',energia:'Energia',pulizia:'Pulizia',salute:'Salute'};
+const NL={fame:'Sazietà',gioia:'Gioia',energia:'Energia',pulizia:'Pulizia',salute:'Salute',linea:'Linea'};
 $('places').innerHTML=Object.entries(R.LUOGHI).map(([k,l])=>`<button data-l="${k}">${l.nome}</button>`).join('')+'<button id="piazza">Piazza</button>';
 $('needs').innerHTML=Object.keys(NL).map(k=>`<div id="n-${k}"><span>${NL[k]}</span><span></span><i><b></b></i></div>`).join('');
 
@@ -152,16 +155,17 @@ function load(d){
   if(d&&d.s&&d.s.v===1){had=true;stamp=d.t;const m=(Date.now()-d.t)/6e4;s=R.advance({...R.create(),...d.s},m);if(m>30&&s.fase!='uovo')say('Bentornato! '+R.hint(s),5000)}
 }
 function ageText(m){const h=Math.floor(m/60),d=Math.floor(h/24);return d?`${d} g ${h%24} h`:h?`${h} h`:`${Math.floor(m)} min`}
-const STAGE={neonato:'neonato',bambino:'bambino',fiore:'adulto radioso',cactus:'adulto ribelle'};
+const STAGE={neonato:'neonato',bambino:'bambino',ragazzo:'ragazzo',fiore:'adulto radioso',cactus:'adulto ribelle'};
 const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 function ui(){
   const egg=s.fase=='uovo';
   put($('title'),egg?'Un uovo':s.nome||'Senza nome');
   put($('age'),egg?'':`${STAGE[s.fase]}, ${ageText(s.eta)}`);
   put($('msg'),game?gameText():mode?mode.k=='bagno'?`Strofina ${s.nome} con la spugna: ${Math.min(100,Math.round(mode.p))}%`:`Tocca i germi! Ne restano ${mode.g.length}.`:Date.now()<msgEnd?msg:square?squareText():R.hint(s));
-  for(const k in NL){const e=$('n-'+k),v=Math.round(s[k]);put(e.children[1],String(v));e.querySelector('b').style.width=v+'%';e.className=v<25?'low':''}
+  for(const k in NL){const e=$('n-'+k),v=Math.round(k=='linea'?100-s.peso:s[k]);put(e.children[1],String(v));e.querySelector('b').style.width=v+'%';e.className=v<25?'low':''}
   if(menu&&(s.dorme||egg||square))menu=false;$('food').hidden=!menu;if(s.dorme||egg||square||game)pick2=false;$('games').hidden=!pick2;$('acts').hidden=!!square||egg||menu||pick2;$('pick').hidden=!egg||s.crepe>0;
   for(const k in R.SPECIE)$('k-'+k).setAttribute('aria-pressed',s.specie==k);
+  $('tinte').hidden=$('pick').hidden;if(egg)tinte();
 $('pz').hidden=!square;
   const near=nearest(),o=others().length;
   $('p-saluta').disabled=$('p-dona').disabled=!near;
@@ -198,7 +202,7 @@ function others(){
   for(const p of room.peers()){
     const q=p.presence&&p.presence.p;
     if(p.sameTab||p.kind!='viewer'||!q||!STAGE[q.fase]||typeof q.x!='number'||!isFinite(q.x))continue;
-    out.push({id:p.peer,x:Math.max(12,Math.min(116,q.x)),fase:q.fase,specie:Object.hasOwn(R.SPECIE,q.specie)?q.specie:'germoglio',nome:String(q.nome||'Ospite').slice(0,12),m:MOODS.includes(q.m)?q.m:'sereno',g:q.g,indosso:wear(q.i)});
+    out.push({id:p.peer,x:Math.max(12,Math.min(116,q.x)),fase:q.fase,specie:Object.hasOwn(R.SPECIE,q.specie)?q.specie:'germoglio',nome:String(q.nome||'Ospite').slice(0,12),m:MOODS.includes(q.m)?q.m:'sereno',g:q.g,indosso:wear(q.i),colore:Object.hasOwn(R.COLORI,q.c)?q.c:'',peso:Number.isFinite(q.w)?q.w:0});
     if(out.length==9)break;
   }
   return out;
@@ -209,7 +213,7 @@ function squareText(){
   const o=others();
   return o.length?`In piazza: ${o.map(p=>p.nome).join(', ')}.`:'Non c’è ancora nessuno. Apri il gioco su un altro dispositivo.';
 }
-function tell(){if(room)room.presence({p:square?{nome:s.nome,specie:s.specie,fase:s.fase,x:Math.round(square.to),m:R.mood(s),i:s.indosso,g:square.g}:null}).catch(()=>{})}
+function tell(){if(room)room.presence({p:square?{nome:s.nome,specie:s.specie,fase:s.fase,x:Math.round(square.to),m:R.mood(s),i:s.indosso,c:s.colore,w:Math.round(s.peso),g:square.g}:null}).catch(()=>{})}
 function gesture(k,to){square.g={k,to:to||'',n:Date.now()};square.do=square.g;square.at=Date.now();tell()}
 function hear(){
   const me=room.peers().find(p=>p.sameTab);
@@ -235,7 +239,16 @@ $('p-festa').onclick=()=>gesture('ballo');
 
 const burst=(kind,x,y,n)=>{for(let i=0;i<n;i++)fx.push({kind,x:x+(Math.random()-.5)*26,y:y+(Math.random()-.5)*10,l:1,v:.25+Math.random()*.3})};
 $('pick').innerHTML=Object.keys(R.SPECIE).map(k=>`<button id="k-${k}"><canvas width="48" height="48" aria-hidden="true"></canvas>${R.SPECIE[k]}</button>`).join('');
-for(const k in R.SPECIE){$('k-'+k).onclick=()=>act('scegli',k);D.still($('k-'+k).firstChild,{specie:k,fase:'bambino',umore:'felice'})}
+for(const k in R.SPECIE){$('k-'+k).onclick=()=>act('scegli',k)}
+$('tinte').innerHTML='<span></span>'+Object.entries(R.COLORI).map(([k,n])=>`<button data-c="${k}" aria-label="${n}"><i></i></button>`).join('');
+$('tinte').querySelectorAll('button').forEach(b=>b.onclick=()=>act('colora',b.dataset.c));
+function tinte(){
+  const key=s.specie+s.colore;if(tinte.key===key)return;
+  put($('tinte').firstChild,'Colore del manto: '+R.COLORI[s.colore].toLowerCase());
+  $('tinte').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.c==s.colore);b.firstChild.style.background=D.tinta(s.specie,b.dataset.c).m});
+  if(tinte.c!==s.colore)for(const k in R.SPECIE)D.still($('k-'+k).firstChild,{specie:k,fase:'bambino',umore:'felice',colore:s.colore});
+  tinte.c=s.colore;tinte.key=key;
+}
 for(const k in ICON)$('a-'+k).onclick=()=>{
   if(mode){mode=null;ui();return}
   if(k=='mangia'){if(s.dorme||s.fame>92)act(k);else{menu=true;ui()}return}
@@ -295,7 +308,7 @@ function shopUi(){
   const list=Object.entries(R.ACCESSORI).filter(([k,a])=>!a.festa||f.includes(a.festa)||s.armadio.includes(k)).sort((a,b)=>!!b[1].festa-!!a[1].festa);
   $('items').innerHTML=list.map(([k,a])=>{const own=s.armadio.includes(k),on=s.indosso[a.posto]==k;return`<div><canvas width="60" height="60" aria-hidden="true"></canvas>${a.nome}<button id="i-${k}" data-w="${+on}" ${!own&&s.monete<a.prezzo?'disabled':''}>${on?'Togli':own?'Indossa':a.prezzo+' monete'}</button></div>`}).join('');
   const sp=s.specie,fa=s.fase=='uovo'?'bambino':s.fase;
-  [...$('items').children].forEach((d,i)=>{const[k,a]=list[i];D.still(d.firstChild,{specie:sp,fase:fa,indosso:{[a.posto]:k}});
+  [...$('items').children].forEach((d,i)=>{const[k,a]=list[i];D.still(d.firstChild,{specie:sp,fase:fa,colore:s.colore,indosso:{[a.posto]:k}});
     $('i-'+k).onclick=()=>{act(s.armadio.includes(k)?'indossa':'compra',k);tell();shopUi();$('i-'+k).focus()}});
 }
 $('bshop').onclick=()=>{shopUi();$('shop').showModal()};
@@ -334,7 +347,7 @@ function fit(){const w=Math.min(960,Math.max(384,Math.round(cv.clientWidth*Math.
 addEventListener('resize',fit);
 let real=null; // meteo del posto, se il giocatore ha dato la posizione
 const scene=()=>{const d=new Date(),st=$('t-stagione').value||R.season(d);return{st,ora:$('t-ora').value||R.daypart(d,st),me:$('t-meteo').value||real||R.surpriseWeather(d,st)}};
-const me=o=>({specie:s.specie,fase:s.fase,indosso:s.indosso,umore:R.mood(s),mangia:eat>Date.now(),...o});
+const me=o=>({specie:s.specie,colore:s.colore,peso:s.peso,fase:s.fase,indosso:s.indosso,umore:R.mood(s),mangia:eat>Date.now(),...o});
 function take(i){const o=game.st.splice(i,1)[0];game.score=Math.max(0,game.score+(o.bad?-2:1));if(!o.bad)burst('spark',o.x,o.y,3);ui()}
 function party(){
   const n=Date.now(),g=game,f=g.t.id;
@@ -394,7 +407,7 @@ function plaza(dt){
   square.x+=(square.to-square.x)*Math.min(1,.08*dt);
   D.fence();
   list.forEach((p,i)=>{const o=seen.get(p.id)||{x:p.x,at:0},on=n-o.at<2200;o.x+=(p.x-o.x)*Math.min(1,.08*dt);
-    D.pet(o.x,91-i%3*2,{fase:p.fase,specie:p.specie,indosso:p.indosso,umore:p.m,balla:on&&o.k=='ballo',scala:z});if(on)bubble(o.x,38,o.k);tags.push([p.nome,o.x,i%2])});
+    D.pet(o.x,91-i%3*2,{fase:p.fase,specie:p.specie,colore:p.colore,peso:p.peso,indosso:p.indosso,umore:p.m,balla:on&&o.k=='ballo',scala:z});if(on)bubble(o.x,38,o.k);tags.push([p.nome,o.x,i%2])});
   const on=n-square.at<2200,k=on&&square.g&&square.g.k;
   D.pet(square.x,105,me({balla:k=='ballo',scala:z}));if(on)bubble(square.x,54,k);
   return tags;

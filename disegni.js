@@ -33,8 +33,14 @@
     drago: { m: '#a57be3', d: '#7a50bd', b: '#e6d6fb', i: '#ff9d5c' }, germoglio: { m: '#ffd04a', d: '#e6a21f', b: '#fff1bd', i: '#3fae6a' },
     unicorno: { m: '#fff0f7', d: '#e6b7d4', b: '#ffffff', i: '#f7b6d2' }, fenice: { m: '#f7663a', d: '#cf3f1d', b: '#ffd9a0', i: '#ffc93a' },
     fantasmino: { m: '#f3f4ff', d: '#c3c8ee', b: '#ffffff', i: '#c3c8ee' }, yeti: { m: '#bfe6f5', d: '#86bdd8', b: '#f4fdff', i: '#fff3dc' },
-    tartaruga: { m: '#a5dc8a', d: '#6cb35c', b: '#f8efc0', i: '#c98a4b' }
+    tartaruga: { m: '#a5dc8a', d: '#6cb35c', b: '#f8efc0', i: '#c98a4b' },
+    topo: { m: '#bdb6c9', d: '#8f87a0', b: '#fbeef0', i: '#f7a8b8' }
   };
+  // Colori del manto a scelta; ombra e pancia si ricavano dal colore
+  const TINTE = { bianco: '#fbf7f2', grigio: '#a9acb8', nero: '#6c6479', marrone: '#a9754c', miele: '#f0bf62', rosa: '#f7a3c4', azzurro: '#8cc6ef', verde: '#93d07c', viola: '#b18be6' };
+  const tinta = (sp, col) => { const q = PAL[sp] || PAL.germoglio, m = Object.hasOwn(TINTE, col || '') && TINTE[col]; return m ? { ...q, m, d: mix(m, '#4a3060', .28), b: mix(m, '#ffffff', .74) } : q; };
+  // Ingrandisce un tratto attorno al punto in cui è attaccato
+  const cresce = (x, y, k, f) => { c.save(); c.translate(x, y); c.scale(k, k); c.translate(-x, -y); f(); c.restore(); };
   const SPINOSO = { m: '#4fb573', d: '#2f8f57', b: '#d8f3cf', i: '#ff7d9c' };
   const HEAD = 'M232 140A72 60 0 1 1 88 140A72 60 0 1 1 232 140Z', BODY = 'M205 214A45 40 0 1 1 115 214A45 40 0 1 1 205 214Z';
   const GHOST = 'M88 140C88 92 118 72 160 72S232 92 232 140V230C232 246 216 248 208 234 200 248 184 250 176 236 168 250 152 250 144 236 136 250 120 248 112 234 104 248 88 246 88 230Z';
@@ -42,8 +48,11 @@
   const fur = (x, y, a, b, n, h) => { let d = ''; for (let i = 0; i <= n; i++) { const t = i / n * Math.PI * 2, u = (i - .5) / n * Math.PI * 2; d += i ? `Q${x + Math.cos(u) * (a + h)} ${y + Math.sin(u) * (b + h)} ${x + Math.cos(t) * a} ${y + Math.sin(t) * b}` : `M${x + a} ${y}`; } return d + 'Z'; };
   const YHEAD = fur(160, 140, 70, 58, 17, 13), YBODY = fur(160, 212, 45, 38, 13, 11);
 
-  function back(sp, q, wag) {
-    const tail = f => { c.save(); c.translate(200, 232); c.rotate(wag * .09); c.translate(-200, -232); f(); c.restore(); };
+  // Quanto sono sviluppati i tratti: neonato, bambino, ragazzo, adulto
+  const CODA = [.6, .85, 1, 1.1], ALI = [.5, .8, 1, 1.12], ORECCHIE = [.82, 1, 1.08, 1.14], CORNA = [.5, .8, 1.05, 1.3];
+  function back(sp, q, wag, g) {
+    const tail = f => { c.save(); c.translate(200, 232); c.rotate(wag * .09); c.scale(CODA[g], CODA[g]); c.translate(-200, -232); f(); c.restore(); };
+    if (sp === 'topo') tail(() => { const d = 'M194 242C236 258 262 240 254 214 248 196 260 184 274 190'; L(d, K, lw * 2.6); L(d, q.i, lw * 1.1); });
     if (sp === 'gatto') tail(() => S('M196 236C236 240 252 214 240 190 236 180 222 184 224 194 230 212 216 220 196 214Z', q.d));
     if (sp === 'cane') tail(() => S('M196 236C226 232 242 212 238 192 228 184 216 200 196 216Z', q.d));
     if (sp === 'tartaruga') {
@@ -54,39 +63,45 @@
     if (sp === 'unicorno') tail(() => [['#f0568c', 0], ['#ffc93a', 9], ['#58c3e0', 18], ['#9468d8', 27]].forEach(([f, d]) => S(`M194 ${212 + d * .5}C222 ${196 + d} 246 ${200 + d} 256 ${222 + d * .8} 236 ${212 + d} 220 ${222 + d * .7} 196 ${226 + d * .4}Z`, f, lw * .6)));
     if (sp === 'drago') {
       tail(() => S('M194 240C236 252 262 234 262 208L276 206 262 184 246 204 253 207C246 224 222 226 196 214Z', q.d));
-      twin(() => { S('M126 212C98 178 66 168 38 178 52 188 52 198 56 208 68 204 76 210 82 222 94 216 108 222 124 230Z', q.i); L('M120 214C100 198 80 190 56 188M122 220C108 212 96 208 80 208', mix(q.i, K, .35), lw * .5); });
+      twin(() => cresce(122, 218, ALI[g], () => { S('M126 212C98 178 66 168 38 178 52 188 52 198 56 208 68 204 76 210 82 222 94 216 108 222 124 230Z', q.i); L('M120 214C100 198 80 190 56 188M122 220C108 212 96 208 80 208', mix(q.i, K, .35), lw * .5); }));
     }
     if (sp === 'fenice') {
       tail(() => [[-10, '#ffc93a'], [8, '#ff9a4a'], [24, '#f7663a']].forEach(([d, f]) => S(`M196 ${222 + d * .3}C222 ${206 + d} 244 ${206 + d} 262 ${196 + d} 258 ${220 + d} 232 ${236 + d * .6} 198 ${234 + d * .2}Z`, f, lw * .7)));
-      twin(() => { S('M124 204C100 172 70 160 40 134 38 156 44 170 52 178 42 180 34 178 26 174 36 200 54 208 66 210 60 214 54 216 48 216 70 234 100 236 126 230Z', '#ffc93a'); P('M120 210C98 188 76 178 56 162 60 182 74 196 88 200 98 214 110 220 122 222Z', '#ff9a4a'); });
+      twin(() => cresce(122, 216, ALI[g], () => { S('M124 204C100 172 70 160 40 134 38 156 44 170 52 178 42 180 34 178 26 174 36 200 54 208 66 210 60 214 54 216 48 216 70 234 100 236 126 230Z', '#ffc93a'); P('M120 210C98 188 76 178 56 162 60 182 74 196 88 200 98 214 110 220 122 222Z', '#ff9a4a'); }));
     }
   }
-  function ears(sp, q) {
-    if (sp === 'gatto') twin(() => { S('M94 122C90 92 92 70 100 60 116 64 134 76 144 90Z', q.m); P('M104 104C102 88 103 80 106 74 116 78 124 84 130 92Z', q.i); });
-    if (sp === 'unicorno') twin(() => { S('M104 110C94 92 92 74 98 64 114 66 128 76 134 88Z', q.m); P('M106 96C102 86 101 80 103 75 111 77 118 82 122 88Z', q.i); });
-    if (sp === 'drago') twin(() => S('M108 104C94 90 88 70 92 54 108 58 126 72 134 90Z', '#fff3dc'));
-    if (sp === 'yeti') twin(() => S('M112 98C98 92 90 78 92 62 106 64 122 74 130 88Z', q.i));
+  function ears(sp, q, g) {
+    const k = sp === 'drago' || sp === 'yeti' ? CORNA[g] : ORECCHIE[g];
+    const coppia = f => twin(() => cresce(116, 98, k, f));
+    if (g === 3 && (sp === 'gatto' || sp === 'topo')) twin(() => S('M96 146 74 156 88 162 74 174 92 176 88 190 116 190Z', q.m));
+    if (sp === 'topo') coppia(() => { E(94, 84, 31, 31, q.m, lw); E(95, 86, 20, 20, q.i); });
+    if (sp === 'gatto') coppia(() => { S('M94 122C90 92 92 70 100 60 116 64 134 76 144 90Z', q.m); P('M104 104C102 88 103 80 106 74 116 78 124 84 130 92Z', q.i); });
+    if (sp === 'unicorno') coppia(() => { S('M104 110C94 92 92 74 98 64 114 66 128 76 134 88Z', q.m); P('M106 96C102 86 101 80 103 75 111 77 118 82 122 88Z', q.i); });
+    if (sp === 'drago') coppia(() => S('M108 104C94 90 88 70 92 54 108 58 126 72 134 90Z', '#fff3dc'));
+    if (sp === 'yeti') coppia(() => S('M112 98C98 92 90 78 92 62 106 64 122 74 130 88Z', q.i));
   }
   function top(sp, q, fase, hat) {
     if (sp === 'unicorno') {
+      if (fase === 'fiore' || fase === 'cactus') [['#58c3e0', 98, 172, 13], ['#ffc93a', 92, 156, 14], ['#f0568c', 95, 137, 15]].forEach(([f, x, y, r]) => E(x, y, r, r, f, lw * .7));
       [['#f0568c', 112, 100, 18], ['#ffc93a', 124, 88, 17], ['#58c3e0', 140, 82, 16], ['#9468d8', 102, 118, 16]].forEach(([f, x, y, r]) => E(x, y, r, r, f, lw * .7));
     }
     if (hat) return;
     if (sp === 'gatto') P('M136 88Q142 106 147 87ZM154 82Q160 106 166 82ZM173 87Q178 106 184 88Z', q.d);
+    if (sp === 'topo') P('M148 86Q150 104 158 86ZM160 84Q164 104 170 86Z', q.d);
     if (sp === 'drago') S('M138 86 146 66 156 80 164 60 172 80 182 68 186 88Q160 76 138 86Z', q.i);
     if (sp === 'tartaruga') for (const [x, y, r] of [[142, 94, 6], [160, 88, 8], [179, 95, 6]]) E(x, y, r, r * .8, q.d);
     if (sp === 'fenice') { S('M136 90C116 74 118 56 126 46 132 58 140 62 146 64 144 48 152 34 164 24 164 40 174 48 176 62 184 58 190 52 194 44 204 62 200 78 184 90Q160 78 136 90Z', '#ffc93a'); P('M150 84C144 70 154 60 162 48 164 62 174 68 170 84Z', '#ff9a4a'); }
     if (sp === 'germoglio' && fase !== 'cactus') {
       L('M160 84C160 74 158 66 160 56', K, lw * 2); L('M160 84C160 74 158 66 160 56', '#2f8f57', lw);
       if (fase === 'fiore') { for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2; E(160 + Math.cos(t) * 17, 38 + Math.sin(t) * 17, 13, 13, '#f0568c', lw * .7); } E(160, 38, 11, 11, '#ffe27a', lw * .7); }
-      else { S('M160 60C140 62 124 54 120 38 140 34 158 42 160 60Z', q.i); if (fase === 'bambino') S('M160 60C162 42 180 34 200 40 196 56 180 64 160 60Z', '#7fd08f'); }
+      else { S('M160 60C140 62 124 54 120 38 140 34 158 42 160 60Z', q.i); if (fase !== 'neonato') S('M160 60C162 42 180 34 200 40 196 56 180 64 160 60Z', '#7fd08f'); if (fase === 'ragazzo') { S('M160 58C142 48 146 26 160 14 174 26 178 48 160 58Z', '#f0568c'); S('M160 60C150 58 146 50 148 42Q156 48 160 46 164 48 172 42 174 50 170 58 160 60Z', '#4fb562', lw * .7); } }
     }
     if (sp === 'germoglio' && fase === 'cactus') { for (const x of [-15, 15, 0]) E(160 + x, x ? 76 : 66, 13, 12, '#ff7d9c', lw * .7); E(160, 76, 7, 6, '#ffe27a'); }
     else if (fase === 'cactus') S('M132 92 120 62 138 70 138 40 154 60 164 32 172 60 190 42 186 70 202 64 190 92Q160 78 132 92Z', q.d);
     if (fase === 'fiore' && sp !== 'germoglio') { S('M126 92 120 58 143 74 160 48 177 74 200 58 194 92Q160 78 126 92Z', '#ffd23f'); E(160, 74, 5, 5, '#e0363b'); }
   }
 
-  function face(sp, m, eat, q, viso) {
+  function face(sp, m, eat, q, viso, eta) {
     const blink = !calm && Date.now() % 3600 < 130, shut = m === 'dorme' || blink;
     if (sp === 'yeti') E(160, 148, 54, 44, q.b);
     if (sp === 'cane') E(190, 134, 24, 26, q.d);
@@ -94,19 +109,19 @@
     if (viso === 'maschera') { S('M84 130Q124 104 160 124 196 104 236 130 240 166 202 168 178 166 170 152 160 146 150 152 142 166 118 168 80 166 84 130Z', '#9468d8'); twin(() => E(130, 142, 19, 19, '#fff3dc', lw * .7)); [['#ffd23f', 96, -.5], ['#f0568c', 104, -.2]].forEach(([f, x, r], i) => E(x, 112 - i * 5, 5, 16, f, lw * .6, r)); }
     if (shut) twin(() => L('M119 142Q130 152 141 142', K, lw));
     else if (m === 'malato') twin(() => L('M121 134 139 150M139 134 121 150', K, lw));
-    else { twin(() => E(130, 142, 11, 14, K)); for (const x of [130, 190]) { E(x - 3.5, 137, 4.5, 5, '#ffffff'); E(x + 4, 147, 2, 2, '#ffffff'); } }
+    else { const k = eta.o, occhio = f => cresce(130, 142, k, f); twin(() => occhio(() => E(130, 142, 11, 14, K))); if (eta.g === 3 && m !== 'triste') twin(() => L('M116 121Q126 114 139 118', K, lw * .7)); for (const x of [130, 190]) { E(x - 3.5, 137, 4.5, 5, '#ffffff'); E(x + 4, 147, 2, 2, '#ffffff'); } }
     if (m === 'triste' || m === 'malato') twin(() => L('M114 124Q124 114 138 116', K, lw * .8));
-    alpha(.8, () => twin(() => E(110, 164, 11, 6.5, m === 'malato' ? '#9fc26a' : '#ff7f86')));
+    alpha([.9, .8, .6, .4][eta.g], () => twin(() => E(110, 164, 11, 6.5, m === 'malato' ? '#9fc26a' : '#ff7f86')));
     if (sp === 'fenice') { S('M142 158Q160 146 178 158 172 178 160 182 148 178 142 158Z', '#ffc93a'); L('M146 164Q160 172 174 164', K, lw * .7); if (eat && Date.now() % 300 < 150) E(160, 172, 9, 6, '#8a2430'); return; }
     if (sp === 'cane') S('M147 156Q160 148 173 156 171 167 160 168 149 167 147 156Z', K, 0);
     else if (sp === 'drago') { E(153, 158, 2.6, 3.4, K); E(167, 158, 2.6, 3.4, K); }
     else if (sp === 'tartaruga') { E(154, 158, 2, 2.6, K); E(166, 158, 2, 2.6, K); }
-    else if (sp !== 'fantasmino') P('M154 157Q160 154 166 157 164 163 160 164 156 163 154 157Z', sp === 'gatto' ? '#c2404f' : sp === 'yeti' ? '#5a9ab8' : sp === 'germoglio' ? '#e6a21f' : '#d86a95');
+    else if (sp !== 'fantasmino') P('M154 157Q160 154 166 157 164 163 160 164 156 163 154 157Z', sp === 'gatto' || sp === 'topo' ? '#c2404f' : sp === 'yeti' ? '#5a9ab8' : sp === 'germoglio' ? '#e6a21f' : '#d86a95');
     if (eat && Date.now() % 300 < 150) E(160, 176, 9, 8, '#8a2430', lw * .7);
-    else if (m === 'felice') { S('M147 169Q160 175 173 169 171 187 160 187 149 187 147 169Z', '#8a2430', lw * .8); E(160, 183, 6, 3, '#ff7f86'); if (sp === 'yeti') P('M151 171 154 178 157 172ZM163 172 166 178 169 171Z', '#ffffff'); }
+    else if (m === 'felice') { S('M147 169Q160 175 173 169 171 187 160 187 149 187 147 169Z', '#8a2430', lw * .8); E(160, 183, 6, 3, '#ff7f86'); if (sp === 'topo') S('M153 171H167V180H153ZM160 171V180', '#ffffff', lw * .4); if (sp === 'yeti') P('M151 171 154 178 157 172ZM163 172 166 178 169 171Z', '#ffffff'); }
     else if (m === 'triste' || m === 'malato') L('M150 178Q160 168 170 178', K, lw * .8);
     else L('M150 169Q155 175 160 169 165 175 170 169', K, lw * .8);
-    if (sp === 'gatto') twin(() => L('M92 156 72 152M92 166 72 168', K, lw * .6));
+    if (sp === 'gatto' || sp === 'topo') twin(() => L('M92 156 72 152M92 166 72 168', K, lw * .6));
   }
 
   /* ---------- Accessori ---------- */
@@ -136,51 +151,60 @@
   }
 
   // o: { specie, fase, indosso, umore, balla, mangia, scala }
-  const TAGLIA = { neonato: [.44, .74, 20], bambino: [.56, .88, 9], fiore: [.7, 1, 0], cactus: [.7, 1, 0] };
-  function pet(x, g, o) {
+  // Crescendo la testa pesa meno sul corpo, gli occhi si rimpiccioliscono e i tratti si sviluppano
+  // k: grandezza, x/y: corpo, t: testa, giu: spostamento della testa, o: occhi, g: sviluppo
+  const ADULTO = { k: .72, x: 1.15, y: 1.28, t: .86, giu: -24, o: .88, g: 3 };
+  const TAGLIA = { neonato: { k: .44, x: .74, y: .74, t: 1, giu: 20, o: 1.1, g: 0 }, bambino: { k: .56, x: .88, y: .88, t: 1, giu: 9, o: 1, g: 1 }, ragazzo: { k: .64, x: 1, y: 1.1, t: .93, giu: -10, o: .95, g: 2 }, fiore: ADULTO, cactus: ADULTO };
+  function pet(x, y, o) {
     const sp = PAL[o.specie] ? o.specie : 'germoglio', fase = o.fase, m = o.umore || 'sereno', w = o.indosso || {}, t = now();
     const spin = sp === 'germoglio' && fase === 'cactus', ghost = sp === 'fantasmino', yeti = sp === 'yeti';
-    let q = spin ? SPINOSO : PAL[sp]; if (m === 'malato') q = { ...q, m: mix(q.m, '#b9cc7a', .55), d: mix(q.d, '#8fa552', .5) };
-    const [k0, corpo, giu] = TAGLIA[fase], k = o.scala ? (o.fissa ? o.scala : k0 * o.scala) : k0;
+    let q = tinta(sp, o.colore); if (spin) q = q === PAL[sp] ? SPINOSO : { ...SPINOSO, m: q.m, d: q.d, b: q.b }; if (m === 'malato') q = { ...q, m: mix(q.m, '#b9cc7a', .55), d: mix(q.d, '#8fa552', .5) };
+    const T = TAGLIA[fase], k0 = T.k, g = T.g, grasso = Math.max(0, Math.min(100, o.peso || 0)) / 100, k = o.scala ? (o.fissa ? o.scala : k0 * o.scala) : k0;
     const still = calm || m === 'dorme' || m === 'malato', f = t / (o.balla ? 110 : m === 'felice' ? 210 : 420);
     const up = o.balla && !calm ? Math.abs(Math.sin(f)) * 22 : still ? 0 : Math.abs(Math.sin(f)) * (m === 'felice' ? 9 : 3);
     const sq = still ? (m === 'dorme' && !calm ? Math.sin(t / 700) * .015 : 0) : Math.cos(f * 2) * (o.balla ? .05 : .02);
-    const X = x * U, G = g * U;
+    const X = x * U, G = y * U;
     c.lineJoin = c.lineCap = 'round';
-    alpha(.26, () => E(X, G + 3, 62 * k * (1 - up / 60), 8 * k, '#27306a'));
+    alpha(.26, () => E(X, G + 3, 62 * k * (1 - up / 60) * (1 + grasso * .3), 8 * k, '#27306a'));
     c.save(); c.translate(X, G - up + (ghost ? -4 : 0)); c.rotate(o.balla && !calm ? Math.sin(f) * .08 : 0); c.scale(k * (1 - sq), k * (1 + sq)); c.translate(-160, -254);
     lw = 5 * Math.min(1.35, Math.sqrt(.7 / k));
-    const dy = ghost ? 0 : giu, head = f => { c.save(); c.translate(0, dy); f(); c.restore(); };
-    const body = f => { c.save(); c.translate(160, 254); c.scale(corpo, corpo); c.translate(-160, -254); f(); c.restore(); };
+    const head = f => { c.save(); if (!ghost) { c.translate(160, 200 + T.giu); c.scale(T.t * (1 + grasso * .08), T.t); c.translate(-160, -200); } f(); c.restore(); };
+    const body = f => { c.save(); c.translate(160, 254); c.scale(T.x * (1 + grasso * .38), T.y); c.translate(-160, -254); f(); c.restore(); };
     const shade = (d, s) => { clip(d, () => alpha(.75, () => P(s, q.d))); L(d, K, lw); };
     if (ghost) {
+      c.translate(160, 254); c.scale([.96, 1, .96, .94][g] * (1 + grasso * .3), [.86, .94, 1.05, 1.16][g]); c.translate(-160, -254);
       twin(() => S('M96 176C78 170 64 178 62 190 70 200 88 198 98 194Z', q.m));
       S(GHOST, q.m); shade(GHOST, 'M214 84Q236 180 196 260L250 262V84Z');
     } else body(() => {
-      back(sp, q, calm ? 0 : Math.sin(t / 260));
+      // Ali e coda non si allargano con la pancia
+      c.save(); if (sp !== 'tartaruga') { c.translate(160, 0); c.scale((1 + grasso * .12) / (1 + grasso * .38), 1); c.translate(-160, 0); }
+      back(sp, q, calm ? 0 : Math.sin(t / 260), g); c.restore();
       twin(() => E(134, 248, 17, 11, sp === 'fenice' ? '#ffc93a' : q.m, lw));
       const B = yeti ? YBODY : BODY; S(B, q.m); shade(B, 'M200 166Q208 230 156 260L230 262V166Z');
       E(160, 222, 26, 26, q.b);
       if (sp === 'drago') L('M142 214Q160 220 178 214M140 226Q160 232 180 226M146 238Q160 242 174 238', mix(q.d, '#ffffff', .3), lw * .7);
       if (sp === 'tartaruga') L('M160 197V247M136 214Q160 220 184 214M137 231Q160 238 183 231', mix(q.b, '#8a6a2a', .4), lw * .6);
       if (sp !== 'fenice') twin(() => S('M122 200C106 210 106 230 118 234 128 234 132 218 134 206Z', q.m));
+      if (g === 3 && ['gatto', 'cane', 'topo', 'yeti', 'fenice'].includes(sp)) S('M130 184 136 208 147 203 153 219 160 209 167 219 173 203 184 208 190 184Z', sp === 'fenice' ? '#ffc93a' : q.b, lw * .8);
       if (spin) L('M128 232V240M192 226V234', '#fff3dc', lw * .8);
     });
     head(() => {
       if (!ghost) {
-        ears(sp, q);
+        ears(sp, q, g);
         const H = yeti ? YHEAD : HEAD; S(H, q.m); shade(H, 'M222 90Q238 176 150 204L250 216V90Z');
         alpha(.6, () => E(120, 106, 13, 7, '#ffffff', 0, -.55));
       } else alpha(.9, () => E(118, 104, 12, 7, '#ffffff', 0, -.6));
       if (spin) L('M104 118V126M214 116V124M98 160V168M222 158V166M140 98V106M182 98V106', '#fff3dc', lw * .8);
       top(sp, q, fase, w.testa && !(w.testa === 'cuffie' && fase !== 'fiore'));
       if (sp === 'cane' && w.testa) hat(w.testa);
-      if (sp === 'cane') twin(() => S('M110 92C78 86 56 118 58 158 62 184 84 184 92 162 98 140 100 118 116 104Z', q.d));
-      face(sp, m, o.mangia, q, w.viso);
+      if (sp === 'cane') twin(() => cresce(110, 96, [.8, .95, 1.05, 1.14][g], () => S('M110 92C78 86 56 118 58 158 62 184 84 184 92 162 98 140 100 118 116 104Z', q.d)));
+      face(sp, m, o.mangia, q, w.viso, T);
+      if (sp === 'yeti' && g === 3) S('M110 170C108 196 120 202 128 196 132 212 146 214 151 205 156 218 166 218 170 205 176 214 190 211 193 196 202 202 212 194 210 170Q194 191 160 191 126 191 110 170Z', '#ffffff', lw * .8);
+      if (g === 0 && !w.testa && sp !== 'germoglio' && sp !== 'unicorno') S('M116 94C116 58 136 42 160 42S204 58 204 94L192 84 182 97 171 85 160 98 149 85 138 97 128 84Z', '#fff6e2');
       if (fase === 'cactus') twin(() => L('M114 122 140 128', K, lw * 1.1));
       neck(w.collo); eyewear(w.viso);
       if (sp !== 'cane') hat(w.testa);
-      if (sp === 'unicorno' && w.testa !== 'strega' && w.testa !== 'cilindro') { const up2 = fase === 'fiore' && !w.testa ? -26 : 0; c.translate(0, up2); S('M150 84Q156 54 162 26 168 54 172 84 161 78 150 84Z', '#ffd23f'); L('M154 66 168 60M156 54 166 49', K, lw * .5); }
+      if (sp === 'unicorno' && w.testa !== 'strega' && w.testa !== 'cilindro') { const up2 = fase === 'fiore' && !w.testa ? -26 : 0; c.translate(0, up2); cresce(160, 84, CORNA[g], () => { S('M150 84Q156 54 162 26 168 54 172 84 161 78 150 84Z', '#ffd23f'); L('M154 66 168 60M156 54 166 49', K, lw * .5); }); }
     });
     c.restore();
     if (m === 'dorme') { const r = 46 * k; c.fillStyle = '#ffffff'; c.strokeStyle = K; c.lineWidth = 3; for (let i = 0; i < 3; i++) { const p = calm ? i / 3 : (t / 1900 + i / 3) % 1; c.font = `800 ${14 + p * 12}px "Baloo 2",sans-serif`; alpha(1 - p * .7, () => { c.strokeText('z', X + r + 24 + p * 30, G - 130 * k - p * 55); c.fillText('z', X + r + 24 + p * 30, G - 130 * k - p * 55); }); } }
@@ -188,7 +212,7 @@
   }
 
   function egg(s) {
-    const q = PAL[s.specie] || PAL.germoglio, r = !calm && s.crepe ? Math.sin(Date.now() / 70) * s.crepe * .025 : 0;
+    const q = tinta(s.specie, s.colore), r = !calm && s.crepe ? Math.sin(Date.now() / 70) * s.crepe * .025 : 0;
     const d = 'M0 0C-34 0 -48 -24 -48 -50 -48 -84 -22 -116 0 -116S48 -84 48 -50C48 -24 34 0 0 0Z';
     c.lineJoin = c.lineCap = 'round';
     alpha(.26, () => E(160, 245, 46, 7, '#27306a'));
@@ -215,7 +239,7 @@
     gatto: { win: 'M40 40H124V116H40Z', wall: '#ffdcb8', floor: '#d69a62' }, cane: { win: 'M40 40H124V116H40Z', wall: '#bfe0f2', floor: '#cf9a66' },
     unicorno: { win: 'M42 116V72A40 40 0 0 1 122 72V116Z', wall: '#d08f58', floor: '#f2d27c' }, drago: { win: 'M34 132C20 96 40 48 78 42 116 38 138 74 130 104 128 122 110 134 84 130 62 128 48 138 34 132Z', wall: '#77688f', floor: '#5b4e70' },
     germoglio: { win: 'M0 0H320V176H0Z', wall: '#dff3e2', floor: '#c98a5c' }, fenice: { win: 'M0 0H320V280H0Z', wall: '#ffffff', floor: '#8a5a3a' },
-    fantasmino: { win: 'M44 80A38 38 0 1 1 120 80A38 38 0 1 1 44 80Z', wall: '#75629c', floor: '#8a6a58' }, yeti: { win: 'M40 124V84A40 40 0 0 1 120 84V124Z', wall: '#cfeaf6', floor: '#eef8fc' }, tartaruga: { win: 'M0 0H320V280H0Z', wall: '#ffffff', floor: '#86c457' }
+    fantasmino: { win: 'M44 80A38 38 0 1 1 120 80A38 38 0 1 1 44 80Z', wall: '#75629c', floor: '#8a6a58' }, yeti: { win: 'M40 124V84A40 40 0 0 1 120 84V124Z', wall: '#cfeaf6', floor: '#eef8fc' }, tartaruga: { win: 'M0 0H320V280H0Z', wall: '#ffffff', floor: '#86c457' }, topo: { win: 'M32 200V130A42 42 0 0 1 116 130V200Z', wall: '#d9a07c', floor: '#c59a6a' }
   };
   function room(sp, dim) {
     const R = ROOM[sp], w = path(R.win);
@@ -259,6 +283,20 @@
       for (const [x, h] of [[18, 92], [34, 70], [300, 80]]) { L(`M${x} 226Q${x + 5} ${226 - h * .5} ${x} ${226 - h}`, K, 7); L(`M${x} 226Q${x + 5} ${226 - h * .5} ${x} ${226 - h}`, dim('#4fb562'), 3.4); S(`M${x - 6} ${226 - h}V${206 - h}Q${x} ${198 - h} ${x + 6} ${206 - h}V${226 - h}Q${x} ${232 - h} ${x - 6} ${226 - h}Z`, dim('#8a5530'), 3); }
       for (const [x, y, k, fior] of [[46, 262, 1, 1], [104, 238, .7, 0], [150, 270, .8, 0]]) at(x, y, k, () => { S('M0 0L24 -9C34 2 18 12 0 12S-32 6 -28 -3 -8 -13 14 -11Z', dim('#4fb562'), 3); if (fior) { for (const r of [-.9, -.45, 0, .45, .9]) { c.save(); c.translate(-4, -4); c.rotate(r); S('M0 2C-7 -6 -5 -16 0 -20 5 -16 7 -6 0 2Z', dim('#f7a8c4'), 2.4); c.restore(); } E(-4, -5, 4, 3, dim('#ffd23f')); } });
     }
+    if (sp === 'topo') {
+      // Dentro il muro: mattoni, travi, un tubo e l'ingresso ad arco
+      clip('M0 0H320V200H0Z', () => {
+        const p = new Path2D(); p.rect(0, 0, 320, 206); p.addPath(w); c.clip(p, 'evenodd');
+        for (let j = 0; j < 7; j++) { L(`M0 ${j * 30 + 16}H320`, dim('#f0d3b8'), 4); for (let i = 0; i < 6; i++) L(`M${i * 60 + (j % 2 ? 34 : 4)} ${j * 30 - 14}v30`, dim('#f0d3b8'), 4); }
+        for (const [x, y] of [[126, 78], [246, 108], [66, 48]]) P(`M${x} ${y}h56v26h-56Z`, dim('#c98763'));
+        S('M-6 14H326V30H-6Z', dim('#d98b4a'), 3.5); L('M0 19H320', dim('#f7c08a'), 3); S('M128 8H142V36H128ZM262 8H276V36H262Z', dim('#b56a35'), 3.5);
+        S('M286 36H308V204H286Z', dim('#b07a4a'), 3.5); L('M294 50V190M301 60V170', dim('#8a5a34'), 2);
+      });
+      floor(); planks('#9d7446'); L(R.win, K, 12); L(R.win, dim('#f7e6cd'), 6.5);
+      L('M146 50Q184 74 222 52 254 72 284 52', K, 2.4); [[162, 60, '#ffd23f'], [188, 65, '#f0568c'], [212, 58, '#58c3e0'], [240, 62, '#74c96f'], [266, 62, '#ffd23f']].forEach(([x, y, f]) => { alpha(.3, () => E(x, y + 6, 12, 13, f)); E(x, y + 6, 5, 7, f, 2.4); });
+      at(262, 134, 1, () => { E(0, 0, 17, 17, dim('#58c3e0'), 3.5); E(0, 0, 11, 11, null, 1.6); for (const [x, y] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) E(x, y, 2, 2, K); });
+      at(46, 250, 1, () => { S('M-22 -26H22V-18H16V8H22V16H-22V8H-16V-18H-22Z', dim('#f0dcb4'), 3.5); S('M-16 -18H16V8H-16Z', dim('#e0363b'), 3); L('M-16 -11 16 -9M-16 -4 16 -2M-16 3 16 5', dim('#a81e26'), 2); S('M-20 -28 16 -48Q24 -40 22 -28Z', dim('#ffd23f'), 3.5); E(2, -34, 3.6, 3, dim('#e6a21f')); E(14, -38, 2.6, 2.6, dim('#e6a21f')); });
+    }
     if (sp === 'fantasmino') {
       floor(); planks('#6d5142'); for (const d of ['M-10 90 120 -20 146 -20 -10 116Z', 'M330 90 200 -20 174 -20 330 116Z']) S(d, dim('#8a6a58'), 3.5); S(R.win, null, 9); L(R.win, dim('#e8c79a'), 4); L('M82 42V118M44 80H120', K, 4);
       L('M320 0 256 18M320 0 276 56M320 0 304 74M276 12Q276 30 290 34 296 48 312 46', '#e6e0f5', 2); S('M150 150H204V200H150Z', dim('#b07a4a'), 3.5); L('M150 175H204', K, 3); for (const y of [163, 188]) E(177, y, 4, 4, dim('#ffd23f'), 2); at(177, 150, 1, () => { S('M-5 0V-18H5V0Z', '#fff6e2', 2.6); S('M0 -18C-6 -24 -2 -30 0 -34 2 -30 6 -24 0 -18Z', '#ffb03a', 2.4); }); S('M22 212H76V240H22Z', dim('#c98a55'), 3.5); L('M22 212 49 226 76 212', K, 3);
@@ -280,6 +318,8 @@
       if (sp === 'fenice') { const f = dim('#b97d48'); if (!front) { E(0, -14, 66, 18, f, 4); E(0, -11, 52, 12, dim('#ff9a4a')); } else { S('M-66 -14C-62 20 62 20 66 -14Q0 14 -66 -14Z', f, 4); L('M-60 -6 -20 12M-40 -2 10 13M-10 4 40 8M10 4 58 -8M-58 -12 -66 -22M56 -10 70 -18', dim('#7a4a2b'), 3.5); } }
       if (sp === 'fantasmino') { const f = dim('#9a6237'); if (!front) { S('M-62 -14 -56 -62Q0 -78 56 -62L62 -14Z', f, 4); P('M-50 -18 -46 -54Q0 -66 46 -54L50 -18Z', dim('#6b3f63')); } else { S('M-64 -14H64V18H-64Z', f, 4); L('M-40 -14V18M40 -14V18', dim('#ffd23f'), 6); S('M-9 -18H9V-2H-9Z', dim('#ffd23f'), 3); } }
       if (sp === 'tartaruga') { if (!front) S('M-74 8C-78 -20 -40 -32 0 -32S78 -20 74 8Z', dim('#a9a3a8'), 4); else { S('M-76 8C-60 -10 -46 0 -34 -8 -20 -14 -10 0 4 -7 18 -14 30 0 42 -7 56 -12 66 -2 76 8 60 22 -60 22 -76 8Z', dim('#74c96f'), 4); L('M-50 8l-3 -6M-10 9l3 -6M34 8l-3 -6', dim('#3f8f4c'), 3); } }
+      // Una scatola di fiammiferi con la copertina
+      if (sp === 'topo') { if (!front) { S('M-66 -34H66V6H-66Z', dim('#f0dcb4'), 4); P('M-60 -28H60V0H-60Z', dim('#c9a877')); S('M-60 -30H-18V-8H-60Z', dim('#ffffff'), 3); } else { S('M-70 -14H70V18H-70Z', dim('#e0363b'), 4); S('M-34 -9H34V13H-34Z', dim('#fff3dc'), 3); L('M-22 7 8 0', dim('#c98a55'), 4); S('M8 4C2 -2 8 -6 14 -8 24 -6 20 4 8 4Z', dim('#ff9a3a'), 2.4); L('M-62 12H-42M42 12H62', dim('#8a2430'), 4); } }
       if (sp === 'yeti') { if (!front) S('M-70 -22Q0 -32 70 -22V8H-70Z', dim('#8fcbe6'), 4); else { S('M-72 -10C-60 -18 -50 -4 -38 -12 -26 -18 -16 -4 -4 -12 8 -18 18 -4 30 -12 42 -18 52 -4 72 -10L68 16H-68Z', dim('#fff3dc'), 4); L('M-40 4l4 5M-10 2l4 5M22 4l4 5M50 3l4 5', dim('#d9b684'), 3); } }
     });
   }
@@ -355,7 +395,7 @@
   function weather(sc, luogo, sp) {
     if (luogo !== 'casa' || aperta(sp)) return fall(sc);
     clip(ROOM[sp].win, () => { c.translate(20, 20); c.scale(.62, .62); if (sp === 'germoglio') { c.setTransform(c.canvas.width / 320, 0, 0, c.canvas.width / 320, 0, 0); } fall(sc); });
-    const w = ROOM[sp].win; if (sp !== 'germoglio' && sp !== 'drago') { const m = { unicorno: 'M82 32V116M42 76H122', fantasmino: 'M82 42V118M44 80H120', yeti: '' }[sp] ?? 'M82 40V116M40 78H124'; if (m) { L(m, K, 7); if (sp !== 'fantasmino') L(m, '#ffffff', 3); } }
+    const w = ROOM[sp].win; if (sp !== 'germoglio' && sp !== 'drago') { const m = { unicorno: 'M82 32V116M42 76H122', fantasmino: 'M82 42V118M44 80H120', yeti: '', topo: '' }[sp] ?? 'M82 40V116M40 78H124'; if (m) { L(m, K, 7); if (sp !== 'fantasmino') L(m, '#ffffff', 3); } }
   }
   function fall({ st, me }) {
     const t = calm ? 4000 : Date.now();
@@ -434,6 +474,6 @@
   }
   window.Disegni = {
     usa(ctx, fermo) { c = ctx; calm = fermo; },
-    sky, weather, pet, egg, star, heart, coin, poop, fence, thing, hole, plate, bath, germs, bar, still, bed, ball, crab, shell, card, veil, LETTO, aperta
+    sky, weather, pet, egg, star, heart, coin, poop, fence, thing, hole, plate, bath, germs, bar, still, bed, ball, crab, shell, card, veil, LETTO, aperta, tinta
   };
 })();
