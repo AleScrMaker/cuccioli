@@ -1,0 +1,61 @@
+// Collega il gioco a Supabase: salvataggi con codice e presenze dal vivo in piazza.
+(function () {
+  const C = window.CONFIG || {};
+  const attiva = !!(C.url && C.chiave && window.supabase);
+  const KEY = 'cucciolo-codice', ALF = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const casuale = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => ALF[b % ALF.length]).join('');
+  const valido = t => /^[a-z0-9]{20}$/.test(t);
+  let codice = '';
+  try { codice = localStorage.getItem(KEY) || ''; } catch {}
+  if (!valido(codice)) { codice = casuale(20); try { localStorage.setItem(KEY, codice); } catch {} }
+
+  const sb = attiva ? window.supabase.createClient(C.url, C.chiave, { auth: { persistSession: false } }) : null;
+
+  const salvataggio = attiva ? {
+    async leggi(c = codice) {
+      const { data, error } = await sb.rpc('leggi_salvataggio', { p_codice: c });
+      if (error) throw error;
+      return data;
+    },
+    async scrivi(dati) {
+      const { error } = await sb.rpc('scrivi_salvataggio', { p_codice: codice, p_dati: dati });
+      if (error) throw error;
+    }
+  } : null;
+
+  // Presenze: ogni scheda aperta è un partecipante
+  function piazza() {
+    if (!attiva) return null;
+    const io = casuale(16), ascolta = [];
+    let ultimo = '{"p":null}', pronta = false, elenco = [];
+    const canale = sb.channel('piazza', { config: { presence: { key: io } } });
+    const invia = () => canale.track(JSON.parse(ultimo));
+    canale.on('presence', { event: 'sync' }, () => {
+      const st = canale.presenceState();
+      elenco = Object.keys(st).map(k => ({ peer: k, sameTab: k === io, kind: 'viewer', presence: st[k][st[k].length - 1] || {} }));
+      ascolta.forEach(f => f());
+    }).subscribe(s => { pronta = s === 'SUBSCRIBED'; if (pronta) invia(); });
+    return {
+      peers: () => elenco,
+      onPeers: f => ascolta.push(f),
+      // Si trasmette solo ciò che cambia, per restare nei limiti gratuiti
+      async presence(v) { const t = JSON.stringify(v); if (t === ultimo) return; ultimo = t; if (pronta) await invia(); }
+    };
+  }
+
+  // Meteo reale da Open-Meteo. La posizione è arrotondata a circa 10 km e non viene salvata.
+  const meteoDaCodice = n => n <= 1 ? 'sereno' : n <= 3 ? 'nuvole' : n <= 48 ? 'nebbia' : n >= 95 ? 'temporale'
+    : (n >= 71 && n <= 77) || n === 85 || n === 86 ? 'neve' : 'pioggia';
+  async function meteo() {
+    const p = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { maximumAge: 36e5, timeout: 15000 }));
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.coords.latitude.toFixed(1)}&longitude=${p.coords.longitude.toFixed(1)}&current=weather_code`);
+    if (!r.ok) throw new Error('meteo');
+    return meteoDaCodice((await r.json()).current.weather_code);
+  }
+
+  window.Rete = {
+    attiva, salvataggio, piazza, meteo, meteoDaCodice, valido,
+    codice: () => codice,
+    usaCodice(c) { codice = c; try { localStorage.setItem(KEY, c); } catch {} }
+  };
+})();
