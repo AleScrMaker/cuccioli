@@ -88,6 +88,24 @@
     const oggi = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     return [-1, 0, 1].map(k => { const g = f.giorno(oggi.getFullYear() + k); return new Date(g.getFullYear(), g.getMonth(), g.getDate() + f.dopo); }).find(x => x >= oggi);
   }
+  // Frasi pronte della piazza: in rete viaggia solo la sigla, mai testo libero
+  const FRASI = {
+    ciao: 'Ciao a tutti!', stai: 'Come stai?', bene: 'Tutto bene!', carino: 'Che carino!', giochiamo: 'Giochiamo insieme?', arrivo: 'Arrivo!',
+    aspetta: 'Aspettami!', bravo: 'Sei fortissimo!', grazie: 'Grazie!', ancora: 'Ancora una!', evviva: 'Evviva!', notte: 'Buonanotte!'
+  };
+  const AUGURI = { natale: 'Buon Natale!', valentino: 'Ti voglio bene!', carnevale: 'Viva Carnevale!', pasqua: 'Buona Pasqua!', ferragosto: 'Buon Ferragosto!', halloween: 'Dolcetto o scherzetto?' };
+  // Giochi da fare insieme in piazza. "squadra": si sommano i punti di tutti per arrivare alla meta.
+  const INSIEME = {
+    gara: { nome: 'Gara di stelle', dur: 20000, come: 'chi ne prende di più vince' },
+    barattolo: { nome: 'Barattolo di stelle', dur: 20000, squadra: 13, come: 'tutti insieme per riempirlo' },
+    coppie: { nome: 'Sfida delle coppie', dur: 45000, come: 'chi ne trova di più vince' }
+  };
+  // Classifica: punti, poi il più veloce. A pari merito stesso posto.
+  function classifica(l) {
+    const o = [...l].sort((a, b) => b.v - a.v || a.t - b.t);
+    let posto = 0;
+    return o.map((x, i) => { if (!i || x.v !== o[i - 1].v || x.t !== o[i - 1].t) posto = i + 1; return { ...x, posto }; });
+  }
   // Le feste aperte in un giorno: possono essere più di una, come Carnevale e San Valentino.
   function holidays(d) {
     const oggi = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -111,6 +129,7 @@
     { id: 'palla', testo: 'Gioca a palla al parco', k: 'gioco_palla', n: 1, premio: 15 },
     { id: 'corsa', testo: 'Corri sulla spiaggia', k: 'gioco_corsa', n: 1, premio: 15 },
     { id: 'vacanza', testo: 'Gioca in vacanza', k: 'vacanze', n: 1, premio: 20 },
+    { id: 'insieme', testo: 'Gioca con gli amici in piazza', k: 'insieme', n: 1, premio: 30, dove: 'piazza' },
     { id: 'saluti', testo: 'Saluta 2 volte in piazza', k: 'saluta', n: 2, premio: 20, dove: 'piazza' },
     { id: 'regali', testo: 'Regala una stella in piazza', k: 'dona', n: 1, premio: 25, dove: 'piazza' },
     { id: 'festa', testo: 'Gioca al gioco della festa', k: 'feste', n: 1, premio: 25, dove: 'festa' }
@@ -184,6 +203,7 @@
     { id: 'luoghi', nome: 'Esploratore', come: 'Gioca in tutti e 4 i luoghi', ok: s => Object.values(LUOGHI).every(l => !l.gioco || s.conta['gioco_' + l.gioco] >= 1) },
     { id: 'vacanza', nome: 'Valigia pronta', come: 'Gioca 5 partite in vacanza', ok: s => s.conta.vacanze >= 5 },
     { id: 'giramondo', nome: 'Giramondo', come: 'Vai in vacanza in tutte le stagioni', ok: s => Object.keys(VACANZE).every(v => s.conta['vacanza_' + v] >= 1) },
+    { id: 'insieme', nome: 'Gioco di squadra', come: 'Gioca 3 partite con gli amici', ok: s => s.conta.insieme >= 3 },
     { id: 'album', nome: 'Collezionista', come: 'Riempi 4 caselle dell’album', ok: s => s.album.length >= 4 },
     { id: 'grande', nome: 'Tutto cresciuto', come: 'Accompagnalo all’età adulta', ok: adulto }
   ];
@@ -328,6 +348,12 @@
       if (festa) { segna('feste'); s.monete += stelle; return [s, `Hai vinto ${stelle} ${stelle === 1 ? 'stella' : 'stelle'} e altrettante monete.`, true]; }
       return [s, stelle === 1 ? 'Hai vinto 1 stella.' : `Hai vinto ${stelle} stelle.`, true];
     }
+    if (what === 'insieme') {
+      const { punti, premio } = value, stelle = Math.min(12, punti);
+      s.gioia = clamp(s.gioia + 15 + stelle * 2); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4); s.peso = clamp(s.peso - DIMAGRISCE);
+      s.stelle += stelle; s.monete += premio; segna('stelle', stelle); segna('giochi'); segna('insieme');
+      return [s, '', true];
+    }
     if (what === 'puoGiocare') {
       if (s.energia < 12) return [s, `${n} è troppo stanco per giocare.`, false];
       return [s, '', true];
@@ -371,6 +397,6 @@
     return `${n} sta bene.`;
   }
 
-  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
+  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, FRASI, AUGURI, INSIEME, classifica, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regole = api;
 })(typeof self !== 'undefined' ? self : this);

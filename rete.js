@@ -26,17 +26,22 @@
   // Presenze: ogni scheda aperta è un partecipante
   function piazza() {
     if (!attiva) return null;
-    const io = casuale(16), ascolta = [];
+    const io = casuale(16), ascolta = [], messaggi = [];
     let ultimo = '{"p":null}', pronta = false, elenco = [];
     const canale = sb.channel('piazza', { config: { presence: { key: io } } });
     const invia = () => canale.track(JSON.parse(ultimo));
+    // Inviti, frasi e giochi: messaggi al volo, non salvati da nessuna parte
+    canale.on('broadcast', { event: 'm' }, e => { const v = e && e.payload; if (v && typeof v === 'object') messaggi.forEach(f => f(v)); });
     canale.on('presence', { event: 'sync' }, () => {
       const st = canale.presenceState();
       elenco = Object.keys(st).map(k => ({ peer: k, sameTab: k === io, kind: 'viewer', presence: st[k][st[k].length - 1] || {} }));
       ascolta.forEach(f => f());
     }).subscribe(s => { pronta = s === 'SUBSCRIBED'; if (pronta) invia(); });
     return {
+      io,
       peers: () => elenco,
+      onMessaggio: f => messaggi.push(f),
+      manda(v) { if (pronta) Promise.resolve(canale.send({ type: 'broadcast', event: 'm', payload: { ...v, da: io } })).catch(() => {}); },
       onPeers: f => ascolta.push(f),
       // Si trasmette solo ciò che cambia, per restare nei limiti gratuiti
       async presence(v) { const t = JSON.stringify(v); if (t === ultimo) return; ultimo = t; if (pronta) await invia(); }

@@ -21,7 +21,7 @@ header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;
 h1{margin:0;font:800 34px/1.05 "Baloo 2",system-ui,sans-serif;overflow-wrap:anywhere}
 #age{white-space:nowrap}
 #screen{position:relative;align-self:start;width:100%;max-width:max(200px,48vh);max-width:max(200px,48dvh);justify-self:center;border-radius:26px;background:var(--ink);padding:10px;box-shadow:0 8px 0 var(--deep)}
-canvas{display:block;width:100%;aspect-ratio:8/7;border-radius:17px;touch-action:none;cursor:pointer}
+canvas{display:block;width:100%;aspect-ratio:8/7;border-radius:17px;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #msg{margin:0;height:56px;font-size:15px;line-height:1.3;display:grid;place-items:center;text-align:center;background:var(--card);border-radius:14px;padding:8px 14px;font-weight:800}
 #side{display:grid;gap:12px;align-content:center}
 #needs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;background:var(--card);border-radius:18px;padding:12px 16px}
@@ -72,7 +72,11 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
 @media(max-width:520px){#try div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 select{font:700 16px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--card);border:0;border-radius:12px;min-height:44px;padding:0 8px;width:100%}
 #pz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#pz button{min-height:62px}
-#tags span{position:absolute;transform:translateX(-50%);background:var(--card);border-radius:8px;padding:0 7px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}
+#tags span{position:absolute;transform:translateX(-50%);background:var(--card);border-radius:8px;padding:0 7px;font-size:13px;font-weight:800;white-space:nowrap;pointer-events:none}#tags .dice{white-space:normal;width:max-content;max-width:46%;text-align:center;line-height:1.2;padding:3px 8px;background:#fff;box-shadow:0 0 0 2px var(--ink);z-index:1}
+#frasi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#frasi[hidden],#amici[hidden],#carta[hidden]{display:none}#frasi button{font-size:14px;padding:4px 8px;background:var(--card)}#frasi small{display:block;font-size:12px;font-weight:700}
+#amici{background:var(--card);border-radius:18px;padding:12px 14px}#amici h2{font-size:20px}#amici p{margin:0 0 10px;font-size:14px}#amici button{font-size:14px;padding:0 14px;box-shadow:none}#link{width:100%;background:#fff}
+#aml{display:grid;gap:8px}#aml:not(:empty){margin-bottom:10px}#aml div{display:grid;grid-template-columns:44px 1fr auto;gap:0 10px;align-items:center;background:#fff;border-radius:12px;padding:4px 6px;font-size:13px;line-height:1.25}#aml canvas{width:44px;height:44px}#aml strong{display:block;font-size:15px;overflow-wrap:anywhere}
+#carta{position:absolute;z-index:2;inset:auto 18px 18px;background:var(--card);border-radius:16px;padding:12px;text-align:center;font-weight:800;box-shadow:0 0 0 3px var(--ink)}#ct{margin:0 0 10px;white-space:pre-line;font-size:15px;line-height:1.3}#cb{display:flex;gap:8px}#cb button{flex:1;padding:0 8px;font-size:14px}#cb button+button{background:#fff}
 #medals{grid-column:1/-1;background:var(--card);border-radius:18px;padding:14px 16px}
 h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 #medals ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 16px}
@@ -90,7 +94,7 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 <div id="stage">
 <header><h1 id="title">Un uovo</h1><span id="age"></span></header>
 <div id="screen"><canvas id="cv" width="640" height="560" role="img" aria-label="Il cucciolo"></canvas>
-<div id="tags"></div><form id="name" hidden><input id="nome" maxlength="12" autocomplete="off" aria-label="Nome del cucciolo" placeholder="Come si chiama?"><button>Ok</button></form></div>
+<div id="tags"></div><form id="name" hidden><input id="nome" maxlength="12" autocomplete="off" aria-label="Nome del cucciolo" placeholder="Come si chiama?"><button>Ok</button></form><div id="carta" role="alertdialog" aria-labelledby="ct" hidden><p id="ct"></p><div id="cb"></div></div></div>
 <p id="msg" role="status"></p>
 </div>
 <div id="menu">
@@ -101,7 +105,9 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 <div id="acts"></div>
 <div id="food" hidden></div>
 <div id="games" hidden></div>
-<div id="pz" hidden><button id="p-saluta">Saluta</button><button id="p-dona">Regala stella</button><button id="p-festa">Balla</button></div>
+<div id="pz" hidden><button id="p-saluta">Saluta</button><button id="p-dona">Regala stella</button><button id="p-festa">Balla</button><button id="p-frasi" aria-expanded="false">Frasi</button><button id="p-giochi" aria-expanded="false">Giochi insieme</button><button id="p-invita">Invita amici</button></div>
+<div id="frasi" hidden></div>
+<section id="amici" aria-labelledby="amt" hidden><div class="testa"><h2 id="amt">Amici online</h2><button id="tutti">Invita tutti</button></div><div id="aml"></div><p id="amv"></p><button id="link">Manda il link del gioco</button></section>
 <div id="quest" hidden><strong id="qt"></strong><span id="qp"></span><button id="qs">Cambia</button><i><b id="qb"></b></i></div>
 <div id="needs"></div>
 <footer><button id="bshop">Negozio</button><button id="fast" aria-pressed="false">Tempo veloce</button><button id="bpers">Personaggi</button></footer>
@@ -121,11 +127,12 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 </main>
 <dialog id="shop" aria-labelledby="st"><div class="testa"><h2 id="st">Negozio</h2><button id="sx">Chiudi</button></div><p><strong id="sm"></strong> Si guadagnano con le missioni e i giochi delle feste. Non si paga mai con soldi veri.</p><div id="items"></div></dialog>
 <dialog id="pers" aria-labelledby="pt"><div class="testa"><h2 id="pt">Personaggi</h2><button id="px">Chiudi</button></div><p>Chi cancelli non si può recuperare. Monete, accessori e badge restano.</p><div id="lista"></div></dialog>
-<script src="regole.js?v=9"></script>
-<script src="config.js?v=9"></script>
+<script src="regole.js?v=10"></script>
+<script src="config.js?v=10"></script>
 <script src="supabase.js"></script>
-<script src="rete.js?v=9"></script>
-<script src="disegni.js?v=9"></script>
+<script src="rete.js?v=10"></script>
+<script src="prova.js?v=10"></script>
+<script src="disegni.js?v=10"></script>
 <script>
 {
 const R=window.Regole,$=i=>document.getElementById(i),KEY='cucciolo-v1';
@@ -171,7 +178,7 @@ function ui(){
   if(egg){const f=feste();for(const k in R.SPECIE){const b=$('k-'+k),q=R.SPECIALI[k];b.setAttribute('aria-pressed',s.specie==k);if(!q)continue;
     const x=f.find(y=>y.id==q);b.hidden=!x&&s.specie!=k;if(x){const d=R.scade(x,new Date());put(b.lastChild,`fino al ${d.getDate()}/${d.getMonth()+1}`)}else put(b.lastChild,'')}}
   $('tinte').hidden=$('pick').hidden;if(egg)tinte();
-$('pz').hidden=!square;
+$('pz').hidden=!square||!!game;if(!square||game)pannello='';$('frasi').hidden=!pannello;amiciUi();cartaUi();
   const near=nearest(),o=others().length;
   $('p-saluta').disabled=$('p-dona').disabled=!near;
   put($('p-dona'),`Regala stella (${s.stelle})`);
@@ -198,6 +205,7 @@ function medals(){
 function act(k,v,x){const[n,t,ok]=R.act(s,k,v,x);s=n;say(t);medals();save(ok);ui();return ok}
 
 // Piazza: chi ha il gioco aperto adesso. Solo gesti, nessun testo libero oltre al nome.
+let pannello='',sfida=null;const coda=[],detto=new Map(),zitti=new Map();
 const seen=new Map(),MOODS=['dorme','malato','triste','felice','sereno'];
 // Dalla rete si accettano solo accessori che esistono, nel posto giusto
 function wear(i){const o={};if(i&&typeof i=='object')for(const p of['testa','viso','collo'])if(Object.hasOwn(R.ACCESSORI,i[p])&&R.ACCESSORI[i[p]].posto==p)o[p]=i[p];return o}
@@ -216,10 +224,152 @@ const nearest=()=>square?others().sort((a,b)=>Math.abs(a.x-square.x)-Math.abs(b.
 function squareText(){
   if(!room)return'La piazza non è ancora collegata.';
   const o=others();
-  return o.length?`In piazza: ${o.map(p=>p.nome).join(', ')}.`:'Non c’è ancora nessuno. Apri il gioco su un altro dispositivo.';
+  if(sfida&&sfida.stato=='invito')return`${R.INSIEME[sfida.gioco].nome}: aspetto chi vuole giocare.`;
+  if(sfida&&sfida.stato=='attesa')return'Aspetto che finiscano gli altri…';
+  return o.length?`In piazza: ${o.map(p=>p.nome).join(', ')}.`:'Non c’è ancora nessuno: invita gli amici.';
 }
-function tell(){if(room)room.presence({p:square?{nome:s.nome,specie:s.specie,fase:s.fase,x:Math.round(square.to),m:R.mood(s),i:s.indosso,c:s.colore,w:Math.round(s.peso),g:square.g}:null}).catch(()=>{})}
+function tell(){if(room)room.presence({o:s.nome&&s.fase!='uovo'?{nome:s.nome,specie:s.specie,fase:s.fase,colore:s.colore,dove:square?'piazza':place()}:null,p:square?{nome:s.nome,specie:s.specie,fase:s.fase,x:Math.round(square.to),m:R.mood(s),i:s.indosso,c:s.colore,w:Math.round(s.peso),g:square.g}:null}).catch(()=>{})}
 function gesture(k,to){square.g={k,to:to||'',n:Date.now()};square.do=square.g;square.at=Date.now();tell()}
+// Amici online: chiunque abbia il gioco aperto adesso, ovunque sia
+function amici(){
+  if(!room)return[];
+  const out=[];
+  for(const p of room.peers()){
+    const q=p.presence&&p.presence.o;if(p.sameTab||!q||!STAGE[q.fase]||!Object.hasOwn(R.SPECIE,q.specie))continue;
+    out.push({id:p.peer,nome:String(q.nome||'Ospite').slice(0,12),specie:q.specie,fase:q.fase,colore:Object.hasOwn(R.COLORI,q.colore)?q.colore:'',dove:q.dove=='piazza'?'piazza':Object.hasOwn(R.LUOGHI,q.dove)?q.dove:'casa'});
+    if(out.length==12)break;
+  }
+  return out;
+}
+const DOVE={piazza:'in piazza',casa:'a casa',prato:'nel prato',parco:'al parco',spiaggia:'in spiaggia',vacanza:'in vacanza'};
+const invitati=new Map();
+function invita(id){
+  const l=amici().filter(a=>a.dove!='piazza'&&(!id||a.id==id));if(!l.length)return;
+  room.manda({k:'invito',a:id||''});l.forEach(a=>invitati.set(a.id,Date.now()));
+  if(!square)$('piazza').onclick();
+  say(id?`Invito mandato a ${l[0].nome}.`:'Inviti mandati a tutti.');ui();
+}
+function amiciUi(){
+  const l=amici(),qui=s.nome&&s.fase!='uovo',n=Date.now(),att=a=>n-(invitati.get(a.id)||0)<15000,no=!!game||!!mode||s.dorme;
+  $('amici').hidden=!qui;if(!qui)return;
+  const key=JSON.stringify([!!room,no,l.map(a=>[a,att(a)])]);if(amiciUi.key===key)return;amiciUi.key=key;
+  put($('amt'),l.length?`Amici online: ${l.length}`:'Amici online');
+  $('tutti').hidden=!l.some(a=>a.dove!='piazza');$('tutti').disabled=no||!l.some(a=>a.dove!='piazza'&&!att(a));
+  put($('amv'),!room?'La piazza non è ancora collegata: qui compariranno gli amici con il gioco aperto.':l.length?'':'Nessuno per ora. Manda il link: chi apre il gioco compare qui.');$('amv').hidden=!!l.length;
+  $('aml').innerHTML='';
+  for(const a of l){
+    const d=document.createElement('div'),v=document.createElement('canvas'),x=document.createElement('span'),b=document.createElement('strong');
+    b.textContent=a.nome;x.append(b,`${R.SPECIE[a.specie]}, ${DOVE[a.dove]}`);d.append(v,x);$('aml').append(d);D.still(v,a);
+    if(a.dove=='piazza')continue;
+    const t=document.createElement('button');t.textContent=att(a)?'Invitato':'Invita';t.disabled=no||att(a);t.setAttribute('aria-label',`Invita ${a.nome} in piazza`);t.onclick=()=>invita(a.id);d.append(t);
+  }
+}
+$('tutti').onclick=()=>invita();
+$('link').onclick=async()=>{const u=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:'Cucciolo tascabile',text:'Vieni a giocare con me!',url:u});else{await navigator.clipboard.writeText(u);say('Link copiato: incollalo in un messaggio.')}}catch(e){if(e.name!='AbortError')say('Copia l’indirizzo dalla barra del browser.')}ui()};
+// Cartoncino sopra la finestra: una domanda alla volta, scade da solo.
+// I tasti si attivano dopo un attimo, così chi sta toccando in fretta non risponde per sbaglio.
+function carta(testo,tasti,ms){coda.push({testo,tasti,fine:Date.now()+ms})}
+function cartaUi(){
+  while(coda.length&&coda[0].fine<Date.now())coda.shift();
+  const q=!game&&!mode&&$('name').hidden!==false&&coda[0]||null;$('carta').hidden=!q;if(cartaUi.q===q)return;cartaUi.q=q;if(!q)return;
+  put($('ct'),q.testo);$('cb').innerHTML='';
+  for(const[t,f]of q.tasti){const b=document.createElement('button');b.type='button';b.textContent=t;b.disabled=true;setTimeout(()=>b.disabled=false,900);b.onclick=()=>{coda.splice(coda.indexOf(q),1);if(f)f();ui()};$('cb').append(b)}
+}
+// Frasi e giochi della piazza
+function apri(k){
+  pannello=pannello==k?'':k;$('p-frasi').setAttribute('aria-expanded',pannello=='frasi');$('p-giochi').setAttribute('aria-expanded',pannello=='giochi');
+  const f=$('frasi');f.innerHTML='';
+  const tasto=(t,sotto,g)=>{const b=document.createElement('button');b.textContent=t;if(sotto){const x=document.createElement('small');x.textContent=sotto;b.append(x)}b.onclick=g;f.append(b)};
+  if(pannello=='frasi')for(const[k,t]of[...feste().map(x=>[x.id,R.AUGURI[x.id]]),...Object.entries(R.FRASI)])tasto(t,'',()=>parla(k));
+  if(pannello=='giochi')for(const[k,g]of Object.entries(R.INSIEME))tasto(g.nome,g.come,()=>proponi(k));
+  ui();
+}
+const frase=k=>Object.hasOwn(R.FRASI,k)?R.FRASI[k]:Object.hasOwn(R.AUGURI,k)?R.AUGURI[k]:'';
+function parla(k){const n=Date.now();if(n-(parla.t||0)<1200)return;parla.t=n;detto.set('io',[frase(k),n+4500]);if(room)room.manda({k:'frase',f:k})}
+$('p-frasi').onclick=()=>apri('frasi');$('p-giochi').onclick=()=>apri('giochi');
+$('p-invita').onclick=()=>{if(amici().some(a=>a.dove!='piazza'))invita();else{say(amici().length?'Sono già tutti in piazza!':'Nessun altro è online: manda il link del gioco.');ui()}};
+// Partita insieme. Chi propone raccoglie le adesioni, poi dà il via: ognuno gioca sul suo telefono
+// con le stesse stelle (o le stesse carte) e manda solo i punti.
+function proponi(k){
+  if(!room||!others().length){say('Per giocare insieme serve almeno un amico in piazza.');ui();return}
+  if(sfida||!act('puoGiocare'))return;
+  sfida={id:Math.random().toString(36).slice(2,10),gioco:k,mia:true,stato:'invito',fine:Date.now()+12000,chi:new Map()};pannello='';
+  room.manda({k:'proposta',id:sfida.id,gioco:k});msgEnd=0;ui();
+}
+function via(){
+  const x=sfida;if(!x.chi.size){sfida=null;say('Nessuno ha risposto: riprova tra poco.');ui();return}
+  const seme=1+Math.floor(Math.random()*2e9);room.manda({k:'via',id:x.id,gioco:x.gioco,seme,chi:[room.io,...x.chi.keys()]});inizia(seme);
+}
+// Numeri a caso uguali per tutti
+const dado=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function inizia(seme){
+  const x=sfida,G=R.INSIEME[x.gioco],r=dado(seme),da=Date.now()+3200;
+  coda.length=0;menu=pick2=false;msgEnd=0;Object.assign(x,{stato:'gioco',da,limite:da+G.dur+5000,io:{v:0,t:0}});
+  game={ins:x,kind:x.gioco=='coppie'?'coppie':'gara',dur:G.dur,da,end:da+G.dur,x:64,to:64,score:0,st:[],next:0,k:1};
+  if(x.gioco=='coppie'){const v=[0,0,1,1,2,2,3,3,4,4,5,5];for(let i=11;i;i--){const j=Math.floor(r()*(i+1));[v[i],v[j]]=[v[j],v[i]]}game.cards=v.map((i,n)=>({i,n,x:19+n%4*30,y:25+Math.floor(n/4)*31,a:0,up:false,ok:false}));game.sel=-1}
+  else game.st=Array.from({length:Math.floor((G.dur-1500)/560)},(_,i)=>({nata:i*560,x:12+r()*104,v:.75+r()*.5}));
+  ui();
+}
+function insiemeText(){
+  const x=sfida,G=R.INSIEME[x.gioco],m=Math.ceil((game.da-Date.now())/1000);if(m>0)return`${G.nome}: si parte tra ${m}…`;
+  if(G.squadra)return`Insieme: ${totale()} stelle su ${meta()}.`;
+  return[['Tu',game.score],...[...x.chi.values()].map(c=>[c.nome,c.v])].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,v])=>`${n} ${v}`).join(', ');
+}
+const meta=()=>R.INSIEME[sfida.gioco].squadra*(sfida.chi.size+1),totale=()=>(game?game.score:sfida.io.v)+[...sfida.chi.values()].reduce((a,c)=>a+c.v,0);
+function gara(){
+  const n=Date.now(),g=game,t=n-g.da;g.x+=(g.to-g.x)*Math.min(1,.16*g.k);
+  g.st=g.st.filter(o=>{if(t<o.nata)return true;o.y=-4+o.v*(t-o.nata)/16.7;if(o.y>60&&o.y<96&&Math.abs(o.x-g.x)<17){g.score++;burst('spark',o.x,o.y,3);ui();return false}return o.y<100});
+  D.pet(g.x,97,me({scala:.8,umore:'felice'}));g.st.forEach(o=>{if(t>=o.nata)D.star(o.x,o.y,1.3)});
+  D.bar(Math.min(1,(g.end-n)/g.dur));
+}
+// Durante la partita: manda i punti (al massimo uno al secondo) e chiude a tempo scaduto
+function arbitro(){
+  const x=sfida,n=Date.now();if(!x)return;
+  if(x.stato=='invito'){if(n>x.fine||x.mia&&x.chi.size&&x.chi.size>=others().length)x.mia?via():sfida=null;return}
+  if(x.stato=='gioco'){
+    if(!game||game.ins!==x){sfida=null;return}
+    if(n>game.end){x.io={v:game.score,t:x.gioco=='coppie'&&game.score==6?Math.max(0,(game.fatte||n)-game.da):0};room.manda({k:'fine',id:x.id,...x.io});x.stato='attesa';game=null;msgEnd=0;ui()}
+    else if(game.score!==x.detti&&n-(x.quando||0)>1000){x.detti=game.score;x.quando=n;room.manda({k:'punti',id:x.id,v:game.score})}
+  }
+  if(x.stato=='attesa'){
+    const ci=new Set(room.peers().map(p=>p.peer));
+    if(n>x.limite||[...x.chi].every(([id,c])=>c.fine||!ci.has(id)))risultato();
+  }
+}
+function risultato(){
+  const x=sfida,G=R.INSIEME[x.gioco];let premio,testo;
+  if(G.squadra){const ok=totale()>=meta();premio=ok?12:4;testo=ok?`Barattolo pieno: ${totale()} stelle!`:`${totale()} stelle su ${meta()}: ci siete quasi!`}
+  else{
+    const c=R.classifica([{nome:'Tu',...x.io,io:true},...x.chi.values()]),p=c.find(q=>q.io).posto;premio=p==1?10:5;
+    testo=(p==1?'Hai vinto!':`Sei arrivato ${p}°.`)+'\n'+c.slice(0,5).map(q=>`${q.posto}. ${q.nome}: ${q.v}`).join('\n');
+  }
+  sfida=null;act('insieme',{punti:x.io.v,premio});burst('coin',square?square.x:64,56,10);
+  carta(`${testo}\n+${premio} monete`,[['Rivincita',()=>proponi(x.gioco)],['Chiudi']],20000);ui();
+}
+// Tutto quello che arriva dalla rete si controlla prima di usarlo
+const intero=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.round(v))):0;
+function ricevi(v){
+  const a=amici().find(p=>p.id===v.da);if(!a||!s.nome||s.fase=='uovo')return;
+  const n=Date.now(),x=sfida,mio=x&&x.id===v.id;
+  if(v.k=='invito'&&(!v.a||v.a===room.io)){
+    if(square||n-(zitti.get(a.id)||0)<10000)return;zitti.set(a.id,n);
+    const risp=si=>room.manda({k:'risposta',a:a.id,si});
+    if(s.dorme){risp(false);say(`${a.nome} ti aspetta in piazza, ma ${s.nome} dorme.`);return}
+    carta(`${a.nome} ti invita in piazza a giocare!`,[['Vengo',()=>{risp(true);if(!square)$('piazza').onclick()}],['Non ora',()=>risp(false)]],45000);
+  }
+  if(v.k=='risposta'&&v.a===room.io){if(v.si!==true)invitati.delete(a.id);say(v.si===true?`${a.nome} sta arrivando!`:`${a.nome} ora non può.`)}
+  if(v.k=='frase'&&square){const f=frase(v.f);if(f)detto.set(a.id,[f,n+4500])}
+  if(v.k=='proposta'&&square&&!x&&!game&&!s.dorme&&typeof v.id=='string'&&Object.hasOwn(R.INSIEME,v.gioco)&&n-(zitti.get('g'+a.id)||0)>4000){
+    zitti.set('g'+a.id,n);const G=R.INSIEME[v.gioco],id=v.id.slice(0,12);
+    carta(`${a.nome} propone: ${G.nome}\n${G.come}`,[['Gioco',()=>{if(sfida||!square||!act('puoGiocare'))return;sfida={id,gioco:v.gioco,di:a.id,stato:'invito',fine:n+20000,chi:new Map()};room.manda({k:'entro',id});msgEnd=0}],['Non ora']],11000);
+  }
+  if(v.k=='entro'&&mio&&x.mia&&x.stato=='invito')x.chi.set(a.id,{nome:a.nome,v:0,t:0});
+  if(v.k=='via'&&mio&&!x.mia&&x.di===a.id&&x.stato=='invito'&&square&&!game&&Array.isArray(v.chi)&&v.chi.includes(room.io)&&Number.isFinite(v.seme)){
+    for(const p of amici())if(v.chi.includes(p.id))x.chi.set(p.id,{nome:p.nome,v:0,t:0});inizia(v.seme)}
+  const c=mio&&x.chi.get(a.id);
+  if(c&&!c.fine&&(v.k=='punti'||v.k=='fine')){c.v=intero(v.v,60);if(v.k=='fine'){c.t=intero(v.t,60000);c.fine=true}}
+  ui();
+}
 function hear(){
   const me=room.peers().find(p=>p.sameTab);
   for(const p of others()){
@@ -231,9 +381,9 @@ function hear(){
   }
   ui();
 }
-$('places').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(square){square=null;tell()}if(act('vai',b.dataset.l)&&b.dataset.l=='vacanza'){say(`${s.nome} è in vacanza: ${R.VACANZE[scene().st].nome}!`);ui()}});
+$('places').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(square){square=null;sfida=null}if(act('vai',b.dataset.l)&&b.dataset.l=='vacanza'){say(`${s.nome} è in vacanza: ${R.VACANZE[scene().st].nome}!`);ui()}tell()});
 $('piazza').onclick=()=>{
-  if(square)square=null;
+  if(square){square=null;sfida=null}
   else if(s.dorme){say(`Shh, ${s.nome} sta dormendo.`);return}
   else{const x=20+Math.random()*88;square={x,to:x,g:null,at:0};msgEnd=0}
   tell();ui();
@@ -278,8 +428,8 @@ function newGame(t){
 }
 // Coppie: si girano due carte alla volta
 function flip(k){
-  const g=game,q=g.cards[k];if(!q||q.up||q.ok||g.wait)return;q.up=true;const u=g.cards.filter(x=>x.up&&!x.ok);
-  if(u.length==2){if(u[0].i==u[1].i){u.forEach(x=>x.ok=true);g.score+=1;burst('spark',q.x,q.y,5);if(g.score==6)g.end=Math.min(g.end,Date.now()+900)}else g.wait=Date.now()+750}
+  const g=game,q=g.cards[k];if(g.ins&&Date.now()<g.da)return;if(!q||q.up||q.ok||g.wait)return;q.up=true;const u=g.cards.filter(x=>x.up&&!x.ok);
+  if(u.length==2){if(u[0].i==u[1].i){u.forEach(x=>x.ok=true);g.score+=1;burst('spark',q.x,q.y,5);if(g.score==6)g.fatte=Date.now(),g.end=Math.min(g.end,Date.now()+900)}else g.wait=Date.now()+750}
   ui();
 }
 function kick(u){const g=game;g.vy=-2.05-Math.min(.5,g.score*.02);g.vx=(g.bx-u)*.09+(Math.random()-.5)*.5;g.score++;burst('spark',g.bx,g.by,2);ui()}
@@ -327,7 +477,7 @@ function gamesUi(){
   $('g-no').onclick=()=>{pick2=false;ui()};
 }
 const HELP={natale:'Prendi i regali, evita il carbone',valentino:'Prendi i cuori, evita quelli spezzati',carnevale:'Prendi le maschere, evita i gavettoni',ferragosto:'Prendi i gelati, evita i ricci',pasqua:'Tocca le uova, non i pulcini',halloween:'Tocca i fantasmi, non le zucche'};
-const gameText=()=>game.v?viaggioText(game.v):game.t?`Punti: ${game.score}. ${HELP[game.t.id]}.`:{stelle:`Stelle: ${game.score}. Tocca a sinistra o a destra.`,coppie:`Coppie: ${game.score} di 6. Gira due carte uguali.`,palla:`Tocchi: ${game.score}. Tocca la palla prima che cada.`,corsa:`Punti: ${game.score}. Tocca per saltare i granchi.`}[game.kind];
+const gameText=()=>game.ins?insiemeText():game.v?viaggioText(game.v):game.t?`Punti: ${game.score}. ${HELP[game.t.id]}.`:{stelle:`Stelle: ${game.score}. Tocca a sinistra o a destra.`,coppie:`Coppie: ${game.score} di 6. Gira due carte uguali.`,palla:`Tocchi: ${game.score}. Tocca la palla prima che cada.`,corsa:`Punti: ${game.score}. Tocca per saltare i granchi.`}[game.kind];
 
 function questUi(){
   gamesUi();
@@ -335,7 +485,7 @@ function questUi(){
   const d=R.questDone(s);put($('qt'),x.testo);put($('qp'),`${d} di ${x.n}, premio ${x.premio} monete`);$('qb').style.width=d/x.n*100+'%';
 }
 function questTick(){
-  if(game||mode)return;
+  if(game||mode||sfida)return;
   const[n,ev,x]=R.quest(s,{ora:Date.now(),piazza:others().length>0,festa:feste().length>0,caso:Math.random()});
   if(!ev)return;s=n;
   if(ev=='fatta'){say(`Missione compiuta: +${x.premio} monete!`,4500);burst('coin',square?square.x:64,56,12)}else say(`Nuova missione: ${x.testo.toLowerCase()}.`,4500);
@@ -434,7 +584,7 @@ function over(){const v=game.score,k=game.kind;game=null;act('giocoLuogo',{gioco
 function pairs(){
   const n=Date.now(),g=game;if(g.wait&&n>g.wait){g.cards.forEach(q=>{if(!q.ok)q.up=false});g.wait=0}
   D.veil();for(const q of g.cards){const to=q.up||q.ok?1:0;q.a=calm?to:q.a+Math.max(-.12*g.k,Math.min(.12*g.k,to-q.a));D.card(q.x,q.y+7,25,28,q.a,q.i,q.ok,g.sel==q.n)}
-  D.bar((g.end-n)/g.dur);if(n>g.end){g.score*=2;over()}
+  D.bar(Math.min(1,(g.end-n)/g.dur));if(n>g.end&&!g.ins){g.score*=2;over()}
 }
 function volley(){
   const n=Date.now(),g=game;g.vy+=.045*g.k;g.bx+=g.vx*g.k;g.by+=g.vy*g.k;g.rot+=g.vx*.06*g.k;
@@ -455,6 +605,7 @@ function run(){
   D.bar((g.end-n)/g.dur);if(n>g.end)over();
 }
 function play(){
+  if(game.ins)return game.kind=='coppie'?pairs():gara();
   if(game.v)return game.v.tocca?spunta():guida();
   if(game.t)return party();
   if(game.kind!='stelle')return{coppie:pairs,palla:volley,corsa:run}[game.kind]();
@@ -472,14 +623,17 @@ function plaza(dt){
   square.x+=(square.to-square.x)*Math.min(1,.08*dt);
   D.fence();
   list.forEach((p,i)=>{const o=seen.get(p.id)||{x:p.x,at:0},on=n-o.at<2200;o.x+=(p.x-o.x)*Math.min(1,.08*dt);
-    D.pet(o.x,91-i%3*2,{fase:p.fase,specie:p.specie,colore:p.colore,peso:p.peso,indosso:p.indosso,umore:p.m,balla:on&&o.k=='ballo',scala:z});if(on)bubble(o.x,38,o.k);tags.push([p.nome,o.x,i%2])});
+    D.pet(o.x,91-i%3*2,{fase:p.fase,specie:p.specie,colore:p.colore,peso:p.peso,indosso:p.indosso,umore:p.m,balla:on&&o.k=='ballo',scala:z});if(on)bubble(o.x,38,o.k);tags.push([p.nome,o.x,i%2,p.id])});
+  if(detto.has('io'))tags.push([s.nome,square.x,0,'io']);
   const on=n-square.at<2200,k=on&&square.g&&square.g.k;
   D.pet(square.x,105,me({balla:k=='ballo',scala:z}));if(on)bubble(square.x,54,k);
   return tags;
 }
 function label(tags){
   const e=$('tags');while(e.children.length>tags.length)e.lastChild.remove();while(e.children.length<tags.length)e.append(document.createElement('span'));
-  tags.forEach(([n,x,r],i)=>{put(e.children[i],n);e.children[i].style.cssText=`left:${Math.max(14,Math.min(86,x/1.28))}%;top:${r?6:14}%`});
+  tags.forEach(([n,x,r,id],i)=>{
+    const d=detto.get(id),on=d&&d[1]>Date.now(),b=e.children[i],m=on?24:14;if(d&&!on)detto.delete(id);put(b,on?`${n}: ${d[0]}`:id=='io'?'':n);b.className=on?'dice':'';
+    b.style.cssText=`left:${Math.max(m,Math.min(100-m,x/1.28))}%;top:${id=='io'?34:r?6:on?17:14}%${id=='io'&&!on?';display:none':''}`});
 }
 let f0=0;
 function frame(f){
@@ -491,8 +645,8 @@ function frame(f){
     D.sky(sc,feste().some(x=>x.id=='natale'),l,s.specie);
     // Dalla finestra di casa il tempo sta dietro al cucciolo
     const dentro=l=='casa'&&!D.aperta(s.specie);if(dentro)D.weather(sc,l,s.specie);
-    if(square)tags=plaza(dt);
-    else if(game){game.k=dt;play()}
+    if(game){game.k=dt;play()}
+    else if(square)tags=plaza(dt);
     else if(s.fase=='uovo'){if(l=='casa')D.bed(s.specie,true);D.egg(s)}
     else{
       for(let i=0;i<s.bisogni;i++)D.poop([18,110,32][i]);
@@ -513,12 +667,12 @@ function tick(){
   // Il tempo veloce vale solo a schermo acceso: un'assenza conta al ritmo reale.
   if(!game&&!mode&&(s.nome||s.fase=='uovo')){const old=s.fase;s=R.advance(s,m*(fast&&m<.1?600:1));if(old!=s.fase){say(`${s.nome} è cresciuto!`,4000);burst('spark',64,60,14)}}
   medals();if(square&&s.dorme){square=null;tell()}
-  questTick();
-  if(n-saved>4000){save();if(square)tell()}ui();
+  arbitro();questTick();
+  if(n-saved>4000){save();tell()}ui();
 }
 function online(){
   room=Rete.piazza();
-  if(room)room.onPeers(hear);
+  if(room){room.onPeers(hear);room.onMessaggio(ricevi);tell()}
   const db=Rete.salvataggio;if(!db)return;
   const pull=async()=>{const d=await db.leggi();if(d&&(!had||d.t>stamp)){load(d);last=Date.now();medals();ui()}};
   let busy=false,wait=null;
