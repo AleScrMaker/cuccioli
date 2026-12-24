@@ -211,7 +211,7 @@
     return { v: 1, nome: '', specie: 'gatto', colore: '', peso: 0, luogo: 'prato', fase: 'uovo', crepe: 0, eta: 0, crescita: 0, cresciOggi: 0, giorno: '', fame: 70, gioia: 70, energia: 85,
       pulizia: 90, salute: 100, dorme: false, bisogni: 0, prossimo: 4 * H, cura: 70, stelle: 0, record: 0, conta: {}, badge: [], album: [],
       monete: 0, armadio: [], indosso: {}, missione: null, prossimaMissione: 0, ultima: '',
-      neve: 0, pupazzo: { sett: '', id: '', n: 0, premio: false } };
+      neve: 0, pupazzo: { sett: '', id: '', n: 0, premio: false }, riposo: [] };
   }
 
   const adulto = s => s.fase === 'fiore' || s.fase === 'cactus';
@@ -243,11 +243,32 @@
     return nuovi.length ? [{ ...s, badge: [...s.badge, ...nuovi.map(b => b.id)] }, nuovi] : [s, nuovi];
   }
   // Un nuovo uovo riparte da zero, ma ciò che il giocatore ha guadagnato resta
-  const TIENI = ['conta', 'badge', 'record', 'stelle', 'album', 'specie', 'luogo', 'monete', 'armadio', 'indosso', 'missione', 'prossimaMissione', 'ultima', 'neve', 'pupazzo'];
+  const TIENI = ['conta', 'badge', 'record', 'stelle', 'album', 'specie', 'luogo', 'monete', 'armadio', 'indosso', 'missione', 'prossimaMissione', 'ultima', 'neve', 'pupazzo', 'riposo'];
   function restart(s, feste) {
     const n = TIENI.reduce((n, k) => ({ ...n, [k]: s[k] }), create());
     if (!libera(n.specie, feste)) n.specie = create().specie;
     return n;
+  }
+  // Più cuccioli: uno è in gioco, gli altri sono in "riposo", fermi com'erano. Qui i dati che sono di ciascuno
+  const MAX_CUCCIOLI = 6;
+  const SUOI = ['nome', 'specie', 'colore', 'peso', 'fase', 'crepe', 'eta', 'crescita', 'cresciOggi', 'giorno', 'fame', 'gioia', 'energia', 'pulizia', 'salute', 'dorme', 'bisogni', 'prossimo', 'cura'];
+  const suoi = s => SUOI.reduce((n, k) => ({ ...n, [k]: s[k] }), {});
+  const posto = s => s.riposo.length < MAX_CUCCIOLI - 1;
+  // Quello in gioco va a riposo e arriva un uovo
+  function nuovo(s, feste) {
+    if (s.fase === 'uovo' || !posto(s)) return s;
+    return restart({ ...s, riposo: [...s.riposo, suoi(s)] }, feste);
+  }
+  // Entra in gioco il cucciolo i; quello di prima prende il suo posto (un uovo non ancora schiuso si lascia)
+  function scambia(s, i) {
+    if (!s.riposo[i]) return s;
+    const riposo = s.fase === 'uovo' ? s.riposo.filter((_, j) => j !== i) : s.riposo.map((c, j) => j === i ? suoi(s) : c);
+    return { ...s, ...s.riposo[i], riposo };
+  }
+  // Cancella per sempre: senza indice quello in gioco, e al suo posto entra il primo a riposo o un uovo
+  function elimina(s, i, feste) {
+    if (i !== undefined) return { ...s, riposo: s.riposo.filter((_, j) => j !== i) };
+    return s.riposo.length ? { ...s, ...s.riposo[0], riposo: s.riposo.slice(1) } : restart(s, feste);
   }
 
   function step(s, m) {
@@ -292,6 +313,7 @@
   // I salvataggi di prima crescevano a ore: si tiene l'età raggiunta e la parte già fatta
   function aggiorna(vecchio) {
     const s = { ...create(), ...vecchio };
+    s.riposo = (Array.isArray(s.riposo) ? s.riposo : []).map(c => ({ ...suoi(create()), ...c }));
     if (vecchio.crescita === undefined && Object.hasOwn(ETA, s.fase)) {
       const giorni = { neonato: 0, bambino: 1, ragazzo: 2 }[s.fase], a = ETA[{ neonato: 'bambino', bambino: 'ragazzo', ragazzo: 'adulto' }[s.fase]];
       s.crescita = ETA[s.fase] + Math.max(0, Math.min(.9, s.eta / (24 * H) - giorni)) * (a - ETA[s.fase]);
@@ -346,7 +368,7 @@
     }
     // Toglie dall'album un personaggio cresciuto; quello in gioco si cancella con restart
     if (what === 'dimentica') {
-      if (!s.album.includes(value) || (adulto(s) && value === `${s.specie}-${s.fase}`)) return [s, '', false];
+      if (!s.album.includes(value) || [s, ...s.riposo].some(c => value === `${c.specie}-${c.fase}`)) return [s, '', false];
       s.album = s.album.filter(f => f !== value);
       return [s, 'Personaggio cancellato dall’album.', true];
     }
@@ -464,6 +486,6 @@
     return `${n} sta bene.`;
   }
 
-  const api = { create, restart, cresci, progresso, aggiorna, AL_GIORNO, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, FRASI, AUGURI, INSIEME, OPERE, PUPAZZO, lunedi, unisci, classifica, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
+  const api = { create, restart, nuovo, scambia, elimina, posto, MAX_CUCCIOLI, cresci, progresso, aggiorna, AL_GIORNO, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, FRASI, AUGURI, INSIEME, OPERE, PUPAZZO, lunedi, unisci, classifica, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regole = api;
 })(typeof self !== 'undefined' ? self : this);
