@@ -232,6 +232,12 @@
       s.luogo = value;
       return [s, value === 'casa' ? `Casa di ${n}: ${TANE[s.specie]}.` : `${n} è arrivato: ${LUOGHI[value].nome.toLowerCase()}.`, true];
     }
+    // Toglie dall'album un personaggio cresciuto; quello in gioco si cancella con restart
+    if (what === 'dimentica') {
+      if (!s.album.includes(value) || (adulto(s) && value === `${s.specie}-${s.fase}`)) return [s, '', false];
+      s.album = s.album.filter(f => f !== value);
+      return [s, 'Personaggio cancellato dall’album.', true];
+    }
     if (what === 'compra') {
       const a = ACCESSORI[value];
       if (!a || s.armadio.includes(value)) return [s, '', false];

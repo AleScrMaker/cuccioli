@@ -46,7 +46,9 @@ footer button[aria-pressed=true]{background:var(--ink);color:#fff}
 #quest{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px 10px 16px;font-size:14px;line-height:1.25}
 #quest strong{font-size:16px}#quest i{height:8px;border-radius:4px;background:#ecd5b4;overflow:hidden;grid-column:1/-1}#quest b{display:block;height:100%;background:#5a3a8c}#quest button{grid-row:1/3;grid-column:2;padding:0 14px;font-size:14px;box-shadow:none}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:16px;width:min(560px,calc(100% - 24px));max-height:88%}dialog::backdrop{background:rgba(40,8,14,.7)}
-#sh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}#sh h2{margin:0}#sh button{padding:0 16px}#shop p{margin:0 0 12px}
+.testa{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}.testa h2{margin:0}.testa button{padding:0 16px}dialog p{margin:0 0 12px}
+#lista{display:grid;gap:8px}#lista h3{margin:8px 0 0;font-size:16px}#lista div{display:grid;grid-template-columns:56px 1fr auto;gap:4px 12px;align-items:center;background:#fff;border-radius:14px;padding:6px 10px 6px 6px;font-size:14px;line-height:1.25}
+#lista canvas{width:56px;height:56px;border-radius:10px;background:#a5e2ea}#lista strong{display:block;font-size:16px;overflow-wrap:anywhere}#lista button{min-width:104px;padding:0 12px;font-size:14px}#lista button.si{background:#c4232b;color:#fff}
 #items{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
 #items div{display:grid;gap:6px;background:#fff;border-radius:14px;padding:8px;text-align:center;font-size:14px;line-height:1.2;align-content:space-between}#items canvas{width:100%;aspect-ratio:1;border-radius:10px;background:#a5e2ea}
 #items button[data-w="1"]{background:#5a3a8c;color:#fff}
@@ -101,7 +103,7 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 <div id="pz" hidden><button id="p-saluta">Saluta</button><button id="p-dona">Regala stella</button><button id="p-festa">Balla</button></div>
 <div id="quest" hidden><strong id="qt"></strong><span id="qp"></span><button id="qs">Cambia</button><i><b id="qb"></b></i></div>
 <div id="needs"></div>
-<footer><button id="bshop">Negozio</button><button id="fast" aria-pressed="false">Tempo veloce</button><button id="reset">Nuovo uovo</button></footer>
+<footer><button id="bshop">Negozio</button><button id="fast" aria-pressed="false">Tempo veloce</button><button id="bpers">Personaggi</button></footer>
 </div>
 <section id="try">Strumenti di prova
 <div><label>Meteo<select id="t-meteo"><option value="">Automatico<option value="sereno">Sereno<option value="nuvole">Nuvoloso<option value="pioggia">Pioggia<option value="temporale">Temporale<option value="neve">Neve<option value="nebbia">Nebbia</select></label>
@@ -116,17 +118,18 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 <section id="medals"><h2 id="ah"></h2><div id="album"></div><h2 id="mh"></h2><ul></ul></section>
 </div>
 </main>
-<dialog id="shop" aria-labelledby="st"><div id="sh"><h2 id="st">Negozio</h2><button id="sx">Chiudi</button></div><p><strong id="sm"></strong> Si guadagnano con le missioni e i giochi delle feste. Non si paga mai con soldi veri.</p><div id="items"></div></dialog>
-<script src="regole.js?v=7"></script>
-<script src="config.js?v=7"></script>
+<dialog id="shop" aria-labelledby="st"><div class="testa"><h2 id="st">Negozio</h2><button id="sx">Chiudi</button></div><p><strong id="sm"></strong> Si guadagnano con le missioni e i giochi delle feste. Non si paga mai con soldi veri.</p><div id="items"></div></dialog>
+<dialog id="pers" aria-labelledby="pt"><div class="testa"><h2 id="pt">Personaggi</h2><button id="px">Chiudi</button></div><p>Chi cancelli non si può recuperare. Monete, accessori e badge restano.</p><div id="lista"></div></dialog>
+<script src="regole.js?v=8"></script>
+<script src="config.js?v=8"></script>
 <script src="supabase.js"></script>
-<script src="rete.js?v=7"></script>
-<script src="disegni.js?v=7"></script>
+<script src="rete.js?v=8"></script>
+<script src="disegni.js?v=8"></script>
 <script>
 {
 const R=window.Regole,$=i=>document.getElementById(i),KEY='cucciolo-v1';
 const D=window.Disegni,cv=$('cv'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let s=R.create(),fast=false,game=null,fx=[],mode=null,menu=false,pick2=false,square=null,room=null,save2=null,had=false,last=Date.now(),msg='',msgEnd=0,eat=0,sure=0,saved=0;
+let s=R.create(),fast=false,game=null,fx=[],mode=null,menu=false,pick2=false,square=null,room=null,save2=null,had=false,last=Date.now(),msg='',msgEnd=0,eat=0,saved=0;
 
 const ICON={
  mangia:'<path fill="#e0363b" d="M16 10C10 5 3 9 3 17s6 13 9 13c2 0 3-1 4-1s2 1 4 1c3 0 9-5 9-13S22 5 16 10z"/><path fill="none" d="M16 10q0-5 3-7"/><path fill="#4fb562" d="M18 7q3-6 9-4-2 6-9 4z"/>',
@@ -178,7 +181,7 @@ $('pz').hidden=!square;
   $('bshop').disabled=!!game||!!mode;put($('bshop'),`Negozio (${s.monete} monete)`);questUi();
   $('name').hidden=egg||!!s.nome;
   $('fast').setAttribute('aria-pressed',fast);
-  put($('reset'),sure>Date.now()?'Tocca ancora: ricomincia':'Nuovo uovo');
+  $('bpers').disabled=$('bshop').disabled;
   cv.setAttribute('aria-label',R.hint(s));
 }
 function medals(){
@@ -313,6 +316,31 @@ function shopUi(){
 }
 $('bshop').onclick=()=>{shopUi();$('shop').showModal()};
 $('sx').onclick=()=>$('shop').close();
+// Personaggi: quello in gioco e quelli dell'album, ognuno con cancellazione in due tocchi
+function persUi(){
+  const L=$('lista'),egg=s.fase=='uovo',ora=s.specie+'-'+s.fase;L.innerHTML='';
+  const testo=(tag,t)=>{const h=document.createElement(tag);h.textContent=t;L.append(h)};
+  const riga=(o,nome,sotto,via)=>{
+    const d=document.createElement('div'),v=document.createElement('canvas'),x=document.createElement('span'),n=document.createElement('strong');
+    n.textContent=nome;x.append(n,sotto);d.append(v,x);L.append(d);D.still(v,o);if(!via)return;
+    const b=document.createElement('button');let sicuro=0;
+    const stato=on=>{b.textContent=on?'Conferma':'Cancella';b.className=on?'si':'';b.setAttribute('aria-label',(on?'Conferma: cancella ':'Cancella ')+nome)};
+    b.onclick=()=>{if(sicuro){clearTimeout(sicuro);via();return}stato(true);sicuro=setTimeout(()=>{sicuro=0;stato(false)},4000)};
+    stato(false);d.append(b);
+  };
+  testo('h3','In gioco');
+  if(egg)testo('p','C’è un uovo: nessun personaggio da cancellare.');
+  else riga({specie:s.specie,fase:s.fase,colore:s.colore,peso:s.peso},s.nome||'Senza nome',`${R.SPECIE[s.specie]}, ${STAGE[s.fase]}. Se lo cancelli ricominci da un uovo.`,()=>{
+    s=R.restart(s);game=mode=null;menu=false;square=null;tell();msgEnd=0;fast=false;save(true);ui();$('menu').scrollTop=0;$('pers').close()});
+  testo('h3','Nell’album');
+  if(!s.album.length)testo('p','Ancora nessuno: ci entrano i personaggi diventati adulti.');
+  for(const f of s.album){
+    const[k,e]=f.split('-'),qui=!egg&&f==ora;if(!R.SPECIE[k])continue;
+    riga({specie:k,fase:e},`${R.SPECIE[k]} ${e=='fiore'?'radioso':'ribelle'}`,qui?'È il personaggio in gioco.':'',qui?null:()=>{act('dimentica',f);save(true);persUi()});
+  }
+}
+$('bpers').onclick=()=>{persUi();$('pers').showModal()};
+$('px').onclick=()=>$('pers').close();
 
 $('food').innerHTML=Object.entries(R.CIBI).map(([k,v])=>`<button id="f-${k}">${v.nome}</button>`).join('')+'<button id="f-no">Indietro</button>';
 for(const k in R.CIBI)$('f-'+k).onclick=()=>{menu=false;if(act('mangia',k)){eat=Date.now()+1100;dish=k}ui()};
@@ -340,7 +368,6 @@ addEventListener('keydown',e=>{if(!game||e.target.tagName=='INPUT')return;if(gam
 cv.tabIndex=0;cv.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(mode){mode.k=='bagno'?rub(64,75,20):squash(0);return}if(game&&game.t&&game.t.tocca){const i=game.st.findIndex(o=>!o.bad);if(i>=0)take(i);return}if(game){if(game.cards)flip(game.sel);if(game.kind=='palla'&&game.by>45)kick(game.bx+(game.bx-64)*.12);if(game.kind=='corsa')jump();return}if(s.fase=='uovo')act('tocca')}};
 $('name').onsubmit=e=>{$('menu').scrollTop=0;e.preventDefault();const n=$('nome').value.trim();if(!n)return;s={...s,nome:n};$('nome').value='';say(`Ciao, ${n}!`);save(true);ui()};
 $('fast').onclick=()=>{fast=!fast;say(fast?'Un secondo vale dieci minuti.':'Il tempo torna normale.')};
-$('reset').onclick=()=>{if(sure>Date.now()){s=R.restart(s);game=mode=null;menu=false;square=null;tell();sure=0;msgEnd=0;fast=false;save(true)}else{sure=Date.now()+3000}ui()};
 
 // Disegno: la grafica sta in disegni.js, qui si decide cosa mostrare
 function fit(){const w=Math.min(960,Math.max(384,Math.round(cv.clientWidth*Math.min(3,devicePixelRatio||1)/8)*8));if(cv.width!=w){cv.width=w;cv.height=w*7/8}c.setTransform(w/320,0,0,w/320,0,0);D.usa(c,calm)}
