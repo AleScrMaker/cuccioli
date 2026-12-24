@@ -9,7 +9,11 @@
     sveglio: { fame: -8, gioia: -7, energia: -6, pulizia: -4 },
     dorme: { fame: -4, gioia: -2, energia: 14, pulizia: -2 }
   };
-  const AGE = { bambino: 24 * H, ragazzo: 48 * H, adulto: 72 * H };
+  // Si cresce solo giocando e accudendo, mai col passare delle ore. Punti necessari per ogni età,
+  // con un massimo al giorno: servono almeno 8 giorni di gioco per arrivare adulti.
+  const ETA = { neonato: 0, bambino: 10, ragazzo: 35, adulto: 80 }, AL_GIORNO = 10;
+  const VALE = { giochi: 2, insieme: 1, mangia: 1, pulisci: 1, nanna: 1, cura: 1, coccole: .1 };
+  const giornoDi = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 
   const SPECIE = { gatto: 'Gatto', cane: 'Cane', drago: 'Drago', germoglio: 'Germoglio',
     unicorno: 'Unicorno', fenice: 'Fenice', fantasmino: 'Fantasmino', yeti: 'Yeti', tartaruga: 'Tartaruga', topo: 'Topo', renna: 'Renna', coniglio: 'Coniglio' };
@@ -198,7 +202,7 @@
   }
 
   function create() {
-    return { v: 1, nome: '', specie: 'gatto', colore: '', peso: 0, luogo: 'prato', fase: 'uovo', crepe: 0, eta: 0, fame: 70, gioia: 70, energia: 85,
+    return { v: 1, nome: '', specie: 'gatto', colore: '', peso: 0, luogo: 'prato', fase: 'uovo', crepe: 0, eta: 0, crescita: 0, cresciOggi: 0, giorno: '', fame: 70, gioia: 70, energia: 85,
       pulizia: 90, salute: 100, dorme: false, bisogni: 0, prossimo: 4 * H, cura: 70, stelle: 0, record: 0, conta: {}, badge: [], album: [],
       monete: 0, armadio: [], indosso: {}, missione: null, prossimaMissione: 0, ultima: '',
       neve: 0, pupazzo: { sett: '', id: '', n: 0, premio: false } };
@@ -253,9 +257,9 @@
     s.cura += (media - s.cura) * Math.min(1, h / 24);
     if (s.dorme && s.energia >= 100) s.dorme = false;
     if (!s.dorme && s.energia <= 0) s.dorme = true;
-    if (s.fase === 'neonato' && s.eta >= AGE.bambino) s.fase = 'bambino';
-    if (s.fase === 'bambino' && s.eta >= AGE.ragazzo) s.fase = 'ragazzo';
-    if (s.fase === 'ragazzo' && s.eta >= AGE.adulto) s.fase = s.cura >= 50 ? 'fiore' : 'cactus';
+    if (s.fase === 'neonato' && s.crescita >= ETA.bambino) s.fase = 'bambino';
+    if (s.fase === 'bambino' && s.crescita >= ETA.ragazzo) s.fase = 'ragazzo';
+    if (s.fase === 'ragazzo' && s.crescita >= ETA.adulto) s.fase = s.cura >= 50 ? 'fiore' : 'cactus';
   }
 
   // Fa passare i minuti indicati. Un'assenza conta al massimo tre giorni.
@@ -268,7 +272,35 @@
   }
 
   // Ogni azione restituisce [nuovo stato, messaggio, riuscita]
+  function cresci(s, punti, oggi = giornoDi(new Date())) {
+    if (s.fase === 'uovo' || adulto(s) || punti <= 0) return s;
+    const fatti = s.giorno === oggi ? s.cresciOggi : 0, q = Math.min(punti, AL_GIORNO - fatti);
+    return q > 0 ? { ...s, giorno: oggi, cresciOggi: fatti + q, crescita: s.crescita + q } : s;
+  }
+  // Quanto manca alla prossima età, da 0 a 99; null se è già adulto
+  function progresso(s) {
+    if (s.fase === 'uovo' || adulto(s)) return null;
+    const da = ETA[s.fase], a = ETA[{ neonato: 'bambino', bambino: 'ragazzo', ragazzo: 'adulto' }[s.fase]];
+    return Math.max(0, Math.min(99, Math.floor((s.crescita - da) / (a - da) * 100)));
+  }
+  // I salvataggi di prima crescevano a ore: si tiene l'età raggiunta e la parte già fatta
+  function aggiorna(vecchio) {
+    const s = { ...create(), ...vecchio };
+    if (vecchio.crescita === undefined && Object.hasOwn(ETA, s.fase)) {
+      const giorni = { neonato: 0, bambino: 1, ragazzo: 2 }[s.fase], a = ETA[{ neonato: 'bambino', bambino: 'ragazzo', ragazzo: 'adulto' }[s.fase]];
+      s.crescita = ETA[s.fase] + Math.max(0, Math.min(.9, s.eta / (24 * H) - giorni)) * (a - ETA[s.fase]);
+    }
+    return s;
+  }
+
+  // Ogni azione riuscita fa crescere un po'. Un pasto senza fame no.
   function act(state, what, value, feste) {
+    const r = azione(state, what, value, feste);
+    if (!r[2] || r[0].peso > state.peso) return r;
+    const punti = Object.entries(VALE).reduce((a, [k, v]) => a + v * ((r[0].conta[k] || 0) - (state.conta[k] || 0)), 0);
+    return [cresci(r[0], punti), r[1], r[2]];
+  }
+  function azione(state, what, value, feste) {
     const s = { ...state, conta: { ...state.conta } };
     const segna = (k, q = 1) => { s.conta[k] = (s.conta[k] || 0) + q; };
     const n = s.nome || 'Il cucciolo';
@@ -426,6 +458,6 @@
     return `${n} sta bene.`;
   }
 
-  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, FRASI, AUGURI, INSIEME, PUPAZZO, lunedi, unisci, classifica, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
+  const api = { create, restart, cresci, progresso, aggiorna, AL_GIORNO, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, FRASI, AUGURI, INSIEME, PUPAZZO, lunedi, unisci, classifica, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regole = api;
 })(typeof self !== 'undefined' ? self : this);
