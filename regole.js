@@ -11,7 +11,8 @@
   };
   const AGE = { bambino: 24 * H, adulto: 72 * H };
 
-  const SPECIE = { gatto: 'Gatto', cane: 'Cane', drago: 'Drago', germoglio: 'Germoglio' };
+  const SPECIE = { gatto: 'Gatto', cane: 'Cane', drago: 'Drago', germoglio: 'Germoglio',
+    unicorno: 'Unicorno', fenice: 'Fenice', fantasmino: 'Fantasmino', yeti: 'Yeti' };
 
   // Ogni specie ha un piatto preferito, che dà più gioia
   const CIBI = {
@@ -19,7 +20,83 @@
     carota: { nome: 'Carota', fame: 18, gioia: 0, salute: 8, pulizia: -1 },
     dolce: { nome: 'Dolcetto', fame: 10, gioia: 14, salute: -3, pulizia: -6 }
   };
-  const PREFERITO = { gatto: 'pappa', cane: 'pappa', drago: 'dolce', germoglio: 'carota' };
+  const PREFERITO = { gatto: 'pappa', cane: 'pappa', drago: 'dolce', germoglio: 'carota',
+    unicorno: 'dolce', fenice: 'carota', fantasmino: 'dolce', yeti: 'pappa' };
+
+  // Accessori: si comprano solo con le monete finte del gioco. Con "festa" si vendono solo in quel periodo.
+  const ACCESSORI = {
+    fiocco: { nome: 'Fiocco', posto: 'testa', prezzo: 25 },
+    papillon: { nome: 'Papillon', posto: 'collo', prezzo: 30 },
+    tondi: { nome: 'Occhiali tondi', posto: 'viso', prezzo: 40 },
+    sciarpa: { nome: 'Sciarpa', posto: 'collo', prezzo: 50 },
+    sole: { nome: 'Occhiali da sole', posto: 'viso', prezzo: 60 },
+    cilindro: { nome: 'Cilindro', posto: 'testa', prezzo: 80 },
+    cuffie: { nome: 'Cuffie', posto: 'testa', prezzo: 100 },
+    babbo: { nome: 'Berretto di Natale', posto: 'testa', prezzo: 45, festa: 'natale' },
+    cuori: { nome: 'Occhiali a cuore', posto: 'viso', prezzo: 45, festa: 'valentino' },
+    orecchie: { nome: 'Orecchie da coniglio', posto: 'testa', prezzo: 45, festa: 'pasqua' },
+    paglia: { nome: 'Cappello di paglia', posto: 'testa', prezzo: 45, festa: 'ferragosto' },
+    strega: { nome: 'Cappello da strega', posto: 'testa', prezzo: 45, festa: 'halloween' }
+  };
+
+  // Pasqua, calendario gregoriano
+  function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = b >> 2, e = b % 4, g = Math.floor((8 * b + 13) / 25);
+    const h = (19 * a + b - d - g + 15) % 30, i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+    const m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+    return new Date(y, Math.floor(n / 31) - 1, n % 31 + 1);
+  }
+  // Ogni gioco a tema si apre un mese prima della festa e chiude "dopo" giorni più tardi.
+  const FESTE = [
+    { id: 'natale', nome: 'Natale', gioco: 'Acchiappa i regali', giorno: y => new Date(y, 11, 25), dopo: 12 },
+    { id: 'valentino', nome: 'San Valentino', gioco: 'Pioggia di cuori', giorno: y => new Date(y, 1, 14), dopo: 0 },
+    { id: 'pasqua', nome: 'Pasqua', gioco: 'Caccia alle uova', tocca: true, giorno: easter, dopo: 1 },
+    { id: 'ferragosto', nome: 'Ferragosto', gioco: 'Gelati in spiaggia', giorno: y => new Date(y, 7, 15), dopo: 0 },
+    { id: 'halloween', nome: 'Halloween', gioco: 'Acchiappafantasmi', tocca: true, giorno: y => new Date(y, 9, 31), dopo: 1 }
+  ];
+  function holiday(d) {
+    const oggi = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return FESTE.find(f => [oggi.getFullYear() - 1, oggi.getFullYear()].some(y => {
+      const g = f.giorno(y), fine = new Date(y, g.getMonth(), g.getDate() + f.dopo);
+      const ultimo = new Date(y, g.getMonth(), 0).getDate();
+      return oggi >= new Date(y, g.getMonth() - 1, Math.min(g.getDate(), ultimo)) && oggi <= fine;
+    })) || null;
+  }
+
+  // Missioni: ne arriva una alla volta. "k" è il contatore che la fa avanzare.
+  const MISSIONI = [
+    { id: 'pasti', testo: 'Dai 3 pasti', k: 'mangia', n: 3, premio: 15 },
+    { id: 'carote', testo: 'Fai mangiare 2 carote', k: 'cibo_carota', n: 2, premio: 15 },
+    { id: 'bagno', testo: 'Fai un bel bagno', k: 'pulisci', n: 1, premio: 10 },
+    { id: 'coccole', testo: 'Fai 15 coccole toccandolo', k: 'coccole', n: 15, premio: 10 },
+    { id: 'partite', testo: 'Gioca 2 partite', k: 'giochi', n: 2, premio: 20 },
+    { id: 'stelle', testo: 'Raccogli 20 stelle', k: 'stelle', n: 20, premio: 25 },
+    { id: 'nanna', testo: 'Mettilo a dormire', k: 'nanna', n: 1, premio: 10 },
+    { id: 'saluti', testo: 'Saluta 2 volte in piazza', k: 'saluta', n: 2, premio: 20, dove: 'piazza' },
+    { id: 'regali', testo: 'Regala una stella in piazza', k: 'dona', n: 1, premio: 25, dove: 'piazza' },
+    { id: 'festa', testo: 'Gioca al gioco della festa', k: 'feste', n: 1, premio: 25, dove: 'festa' }
+  ];
+  const PAUSA = 90 * 6e4, SALTO = 10 * 6e4;
+  // Propone o chiude la missione. Restituisce lo stato e che cosa è successo: null, 'nuova' o 'fatta'.
+  // ctx: { ora, piazza, festa, caso } con caso tra 0 e 1
+  function quest(s, ctx) {
+    if (s.fase === 'uovo' || !s.nome) return [s, null];
+    const m = s.missione, def = m && MISSIONI.find(x => x.id === m.id);
+    if (def) {
+      if (questDone(s) < def.n) return [s, null];
+      const conta = { ...s.conta, missioni: (s.conta.missioni || 0) + 1 };
+      return [{ ...s, conta, monete: s.monete + def.premio, missione: null, ultima: def.id, prossimaMissione: ctx.ora + PAUSA }, 'fatta', def];
+    }
+    if (ctx.ora < s.prossimaMissione) return [s, null];
+    const scelte = MISSIONI.filter(x => x.id !== s.ultima && (!x.dove || ctx[x.dove]));
+    const x = scelte[Math.min(scelte.length - 1, Math.floor(ctx.caso * scelte.length))];
+    return [{ ...s, missione: { id: x.id, base: s.conta[x.k] || 0 } }, 'nuova', x];
+  }
+  function questDone(s) {
+    const x = MISSIONI.find(q => q.id === s.missione.id);
+    return Math.min(x.n, (s.conta[x.k] || 0) - s.missione.base);
+  }
+  const skipQuest = (s, ora) => s.missione ? { ...s, ultima: s.missione.id, missione: null, prossimaMissione: ora + SALTO } : s;
 
   // Stagione e momento del giorno servono solo alla grafica: non toccano mai i bisogni.
   function season(d) {
@@ -48,7 +125,8 @@
 
   function create() {
     return { v: 1, nome: '', specie: 'gatto', fase: 'uovo', crepe: 0, eta: 0, fame: 70, gioia: 70, energia: 85,
-      pulizia: 90, salute: 100, dorme: false, bisogni: 0, prossimo: 4 * H, cura: 70, stelle: 0, record: 0, conta: {}, badge: [], album: [] };
+      pulizia: 90, salute: 100, dorme: false, bisogni: 0, prossimo: 4 * H, cura: 70, stelle: 0, record: 0, conta: {}, badge: [], album: [],
+      monete: 0, armadio: [], indosso: {}, missione: null, prossimaMissione: 0, ultima: '' };
   }
 
   const adulto = s => s.fase === 'fiore' || s.fase === 'cactus';
@@ -61,6 +139,9 @@
     { id: 'medico', nome: 'Pronto soccorso', come: 'Curalo quando sta male', ok: s => s.conta.cura >= 1 },
     { id: 'saluto', nome: 'Primo incontro', come: 'Saluta qualcuno in piazza', ok: s => s.conta.saluta >= 1 },
     { id: 'dono', nome: 'Cuore grande', come: 'Regala 5 stelle', ok: s => s.conta.dona >= 5 },
+    { id: 'missioni', nome: 'Tuttofare', come: 'Completa 10 missioni', ok: s => s.conta.missioni >= 10 },
+    { id: 'moda', nome: 'Alla moda', come: 'Compra 3 accessori', ok: s => s.armadio.length >= 3 },
+    { id: 'festa', nome: 'Spirito di festa', come: 'Gioca a un gioco delle feste', ok: s => s.conta.feste >= 1 },
     { id: 'album', nome: 'Collezionista', come: 'Riempi 4 caselle dell’album', ok: s => s.album.length >= 4 },
     { id: 'grande', nome: 'Tutto cresciuto', come: 'Accompagnalo all’età adulta', ok: adulto }
   ];
@@ -71,8 +152,9 @@
     const nuovi = BADGE.filter(b => !s.badge.includes(b.id) && b.ok(s));
     return nuovi.length ? [{ ...s, badge: [...s.badge, ...nuovi.map(b => b.id)] }, nuovi] : [s, nuovi];
   }
-  // Un nuovo uovo riparte da zero, ma i badge restano al giocatore
-  const restart = s => ({ ...create(), conta: s.conta, badge: s.badge, record: s.record, stelle: s.stelle, album: s.album, specie: s.specie });
+  // Un nuovo uovo riparte da zero, ma ciò che il giocatore ha guadagnato resta
+  const TIENI = ['conta', 'badge', 'record', 'stelle', 'album', 'specie', 'monete', 'armadio', 'indosso', 'missione', 'prossimaMissione', 'ultima'];
+  const restart = s => TIENI.reduce((n, k) => ({ ...n, [k]: s[k] }), create());
 
   function step(s, m) {
     const r = RATE[s.dorme ? 'dorme' : 'sveglio'], h = m / H;
@@ -103,7 +185,7 @@
   // Ogni azione restituisce [nuovo stato, messaggio, riuscita]
   function act(state, what, value) {
     const s = { ...state, conta: { ...state.conta } };
-    const segna = k => { s.conta[k] = (s.conta[k] || 0) + 1; };
+    const segna = (k, q = 1) => { s.conta[k] = (s.conta[k] || 0) + q; };
     const n = s.nome || 'Il cucciolo';
     if (what === 'scegli') {
       if (s.fase !== 'uovo' || !SPECIE[value]) return [s, '', false];
@@ -115,6 +197,20 @@
       s.crepe++;
       if (s.crepe >= 5) { s.fase = 'neonato'; return [s, 'È nato!', true]; }
       return [s, s.crepe < 3 ? 'Qualcosa si muove…' : 'Ci siamo quasi!', true];
+    }
+    if (what === 'compra') {
+      const a = ACCESSORI[value];
+      if (!a || s.armadio.includes(value)) return [s, '', false];
+      if (s.monete < a.prezzo) return [s, `Ti mancano ${a.prezzo - s.monete} monete: completa le missioni.`, false];
+      s.monete -= a.prezzo; s.armadio = [...s.armadio, value]; s.indosso = { ...s.indosso, [a.posto]: value };
+      return [s, `${a.nome}: è tuo!`, true];
+    }
+    if (what === 'indossa') {
+      const a = ACCESSORI[value];
+      if (!a || !s.armadio.includes(value)) return [s, '', false];
+      const via = s.indosso[a.posto] === value;
+      s.indosso = { ...s.indosso, [a.posto]: via ? null : value };
+      return [s, via ? `${a.nome}: tolto.` : `${a.nome}: indossato.`, true];
     }
     if (s.fase === 'uovo') return [s, 'Prima fai schiudere l’uovo.', false];
     if (what === 'dormi') {
@@ -143,8 +239,18 @@
       const c = CIBI[value] || CIBI.pappa, ama = PREFERITO[s.specie] === value;
       for (const k of ['fame', 'gioia', 'salute', 'pulizia']) s[k] = clamp(s[k] + c[k]);
       if (ama) s.gioia = clamp(s.gioia + 10);
-      segna('mangia');
+      segna('mangia'); if (CIBI[value]) segna('cibo_' + value);
       return [s, ama ? 'Gnam! È il suo piatto preferito.' : 'Gnam!', true];
+    }
+    if (what === 'coccola') {
+      s.gioia = clamp(s.gioia + 1); segna('coccole');
+      return [s, '', true];
+    }
+    if (what === 'festeggiato') {
+      const monete = Math.min(15, Math.floor(value / 2));
+      s.gioia = clamp(s.gioia + 10 + value * 2); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4);
+      s.monete += monete; segna('giochi'); segna('feste');
+      return [s, `Punti: ${value}. Hai guadagnato ${monete} monete.`, true];
     }
     if (what === 'puoGiocare') {
       if (s.energia < 12) return [s, `${n} è troppo stanco per giocare.`, false];
@@ -153,7 +259,7 @@
     if (what === 'giocato') {
       const best = value > s.record;
       s.gioia = clamp(s.gioia + 10 + value * 4); s.energia = clamp(s.energia - 10); s.fame = clamp(s.fame - 4);
-      s.stelle += value; s.record = Math.max(s.record, value);
+      s.stelle += value; segna('stelle', value); segna('giochi'); s.record = Math.max(s.record, value);
       return [s, `${value} ${value === 1 ? 'stella presa' : 'stelle prese'}${best ? ': nuovo record!' : '.'}`, true];
     }
     if (what === 'saluta') {
@@ -188,6 +294,6 @@
     return `${n} sta bene.`;
   }
 
-  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, CIBI, advance, act, award, BADGE, mood, hint, NEEDS };
+  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, CIBI, ACCESSORI, FESTE, MISSIONI, holiday, easter, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regole = api;
 })(typeof self !== 'undefined' ? self : this);
