@@ -1,6 +1,6 @@
-// Solo con ?prova nell'indirizzo e senza Supabase: tre amici finti per vedere come funziona la piazza.
+// Solo con ?prova nell'indirizzo: tre amici finti al posto della piazza vera, per vedere come funziona.
 (function () {
-  if (window.Rete.attiva || !new URLSearchParams(location.search).has('prova')) return;
+  if (!new URLSearchParams(location.search).has('prova')) return;
   const caso = l => l[Math.floor(Math.random() * l.length)], poi = (f, ms) => setTimeout(f, ms);
   const base = (nome, specie, fase, colore) => ({ nome, specie, fase, colore, dove: caso(['casa', 'parco', 'vacanza']) });
   const amici = [['finto-luna', base('Luna', 'unicorno', 'fiore', '')], ['finto-pino', base('Pino', 'topo', 'ragazzo', 'miele')], ['finto-zoe', base('Zoe', 'drago', 'bambino', 'verde')]]

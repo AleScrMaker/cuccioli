@@ -127,12 +127,12 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 </main>
 <dialog id="shop" aria-labelledby="st"><div class="testa"><h2 id="st">Negozio</h2><button id="sx">Chiudi</button></div><p><strong id="sm"></strong> Si guadagnano con le missioni e i giochi delle feste. Non si paga mai con soldi veri.</p><div id="items"></div></dialog>
 <dialog id="pers" aria-labelledby="pt"><div class="testa"><h2 id="pt">Personaggi</h2><button id="px">Chiudi</button></div><p>Chi cancelli non si può recuperare. Monete, accessori e badge restano.</p><div id="lista"></div></dialog>
-<script src="regole.js?v=11"></script>
-<script src="config.js?v=11"></script>
+<script src="regole.js?v=12"></script>
+<script src="config.js?v=12"></script>
 <script src="supabase.js"></script>
-<script src="rete.js?v=11"></script>
-<script src="prova.js?v=11"></script>
-<script src="disegni.js?v=11"></script>
+<script src="rete.js?v=12"></script>
+<script src="prova.js?v=12"></script>
+<script src="disegni.js?v=12"></script>
 <script>
 {
 const R=window.Regole,$=i=>document.getElementById(i),KEY='cucciolo-v1';
@@ -228,8 +228,8 @@ function squareText(){
   if(sfida&&sfida.stato=='attesa')return'Aspetto che finiscano gli altri…';
   return o.length?`In piazza: ${o.map(p=>p.nome).join(', ')}.`:'Non c’è ancora nessuno: invita gli amici.';
 }
-function tell(){if(room)room.presence({o:s.nome&&s.fase!='uovo'?{nome:s.nome,specie:s.specie,fase:s.fase,colore:s.colore,dove:square?'piazza':place()}:null,p:square?{nome:s.nome,specie:s.specie,fase:s.fase,x:Math.round(square.to),m:R.mood(s),i:s.indosso,c:s.colore,w:Math.round(s.peso),g:square.g}:null}).catch(()=>{})}
-function gesture(k,to){square.g={k,to:to||'',n:Date.now()};square.do=square.g;square.at=Date.now();tell()}
+function tell(){if(room)room.presence({o:s.nome&&s.fase!='uovo'?{nome:s.nome,specie:s.specie,fase:s.fase,colore:s.colore,dove:square?'piazza':place()}:null,p:square?{nome:s.nome,specie:s.specie,fase:s.fase,x:Math.round(square.to),m:R.mood(s),i:s.indosso,c:s.colore,w:Math.round(s.peso)}:null}).catch(()=>{})}
+function gesture(k,to){square.g={k,to:to||'',n:Date.now()};square.at=Date.now();if(room)room.manda({k:'gesto',g:k,a:to||''})}
 // Amici online: chiunque abbia il gioco aperto adesso, ovunque sia
 function amici(){
   if(!room)return[];
@@ -346,11 +346,16 @@ function risultato(){
   sfida=null;act('insieme',{punti:x.io.v,premio});burst('coin',square?square.x:64,56,10);
   carta(`${testo}\n+${premio} monete`,[['Rivincita',()=>proponi(x.gioco)],['Chiudi']],20000);ui();
 }
+const sospesi=[];
+function ripassa(){for(const[v,q]of sospesi.splice(0))if(Date.now()-q<8000){if(amici().some(p=>p.id===v.da))ricevi(v);else sospesi.push([v,q])}}
 // Tutto quello che arriva dalla rete si controlla prima di usarlo
 const intero=(v,max)=>Number.isFinite(v)?Math.max(0,Math.min(max,Math.round(v))):0;
 function ricevi(v){
-  const a=amici().find(p=>p.id===v.da);if(!a||!s.nome||s.fase=='uovo')return;
-  const n=Date.now(),x=sfida,mio=x&&x.id===v.id;
+  const n=Date.now(),a=amici().find(p=>p.id===v.da);
+  // La lista di chi c'è arriva un paio di secondi dopo i messaggi: chi non è ancora noto si tiene in attesa
+  if(!a){if(typeof v.da=='string'&&sospesi.length<20)sospesi.push([v,n]);return}
+  if(!s.nome||s.fase=='uovo')return;
+  const x=sfida,mio=x&&x.id===v.id;
   if(v.k=='invito'&&(!v.a||v.a===room.io)){
     if(square||n-(zitti.get(a.id)||0)<10000)return;zitti.set(a.id,n);
     const risp=si=>room.manda({k:'risposta',a:a.id,si});
@@ -358,6 +363,10 @@ function ricevi(v){
     carta(`${a.nome} ti invita in piazza a giocare!`,[['Vengo',()=>{risp(true);if(!square)$('piazza').onclick()}],['Non ora',()=>risp(false)]],45000);
   }
   if(v.k=='risposta'&&v.a===room.io){if(v.si!==true)invitati.delete(a.id);say(v.si===true?`${a.nome} sta arrivando!`:`${a.nome} ora non può.`)}
+  if(v.k=='gesto'&&['saluto','dono','ballo'].includes(v.g)){
+    const o=seen.get(a.id);if(o){o.k=v.g;o.at=n}
+    if(square&&v.g=='dono'&&v.a===room.io){act('ricevi',a.nome);burst('spark',square.x,60,8)}
+    if(square&&v.g=='saluto')say(`${a.nome} ti saluta!`)}
   if(v.k=='frase'&&square){const f=frase(v.f);if(f)detto.set(a.id,[f,n+4500])}
   if(v.k=='proposta'&&square&&!x&&!game&&!s.dorme&&typeof v.id=='string'&&Object.hasOwn(R.INSIEME,v.gioco)&&n-(zitti.get('g'+a.id)||0)>4000){
     zitti.set('g'+a.id,n);const G=R.INSIEME[v.gioco],id=v.id.slice(0,12);
@@ -371,15 +380,8 @@ function ricevi(v){
   ui();
 }
 function hear(){
-  const me=room.peers().find(p=>p.sameTab);
-  for(const p of others()){
-    const g=p.g,o=seen.get(p.id);
-    if(!o){seen.set(p.id,{x:p.x,n:g&&g.n,at:0});continue}
-    if(g&&g.n!==o.n){o.n=g.n;o.k=g.k;o.at=Date.now();
-      if(square&&g.k=='dono'&&me&&g.to===me.peer)act('ricevi',p.nome),burst('spark',square.x,60,8);
-      if(square&&g.k=='saluto')say(`${p.nome} ti saluta!`)}
-  }
-  ui();
+  for(const p of others())if(!seen.has(p.id))seen.set(p.id,{x:p.x,at:0});
+  ripassa();ui();
 }
 $('places').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(square){square=null;sfida=null}if(act('vai',b.dataset.l)&&b.dataset.l=='vacanza'){say(`${s.nome} è in vacanza: ${R.VACANZE[scene().st].nome}!`);ui()}tell()});
 $('piazza').onclick=()=>{
@@ -553,7 +555,7 @@ cv.onpointerdown=e=>{
 };
 addEventListener('keydown',e=>{if(!game||e.target.tagName=='INPUT')return;if(game.cards){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];if(d){e.preventDefault();game.sel=(Math.max(0,game.sel)+(game.sel<0?0:d)+12)%12}return}if(game.kind=='corsa')return;if(e.key=='ArrowLeft')game.to=Math.max(14,game.x-26);if(e.key=='ArrowRight')game.to=Math.min(114,game.x+26)});
 cv.tabIndex=0;cv.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(mode){mode.k=='bagno'?rub(64,75,20):squash(0);return}if(game&&siTocca()){const i=game.st.findIndex(o=>!o.bad);if(i>=0)take(i);return}if(game){if(game.cards)flip(game.sel);if(game.kind=='palla'&&game.by>45)kick(game.bx+(game.bx-64)*.12);if(game.kind=='corsa')jump();return}if(s.fase=='uovo')act('tocca')}};
-$('name').onsubmit=e=>{$('menu').scrollTop=0;e.preventDefault();const n=$('nome').value.trim();if(!n)return;s={...s,nome:n};$('nome').value='';say(`Ciao, ${n}!`);save(true);ui()};
+$('name').onsubmit=e=>{$('menu').scrollTop=0;e.preventDefault();const n=$('nome').value.trim();if(!n)return;s={...s,nome:n};$('nome').value='';say(`Ciao, ${n}!`);save(true);tell();ui()};
 $('fast').onclick=()=>{fast=!fast;say(fast?'Un secondo vale dieci minuti.':'Il tempo torna normale.')};
 
 // Disegno: la grafica sta in disegni.js, qui si decide cosa mostrare
@@ -667,7 +669,7 @@ function tick(){
   // Il tempo veloce vale solo a schermo acceso: un'assenza conta al ritmo reale.
   if(!game&&!mode&&(s.nome||s.fase=='uovo')){const old=s.fase;s=R.advance(s,m*(fast&&m<.1?600:1));if(old!=s.fase){say(`${s.nome} è cresciuto!`,4000);burst('spark',64,60,14)}}
   medals();if(square&&s.dorme){square=null;tell()}
-  arbitro();questTick();
+  if(room)ripassa();arbitro();questTick();
   if(n-saved>4000){save();tell()}ui();
 }
 function online(){
