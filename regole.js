@@ -12,7 +12,7 @@
   const AGE = { bambino: 24 * H, adulto: 72 * H };
 
   const SPECIE = { gatto: 'Gatto', cane: 'Cane', drago: 'Drago', germoglio: 'Germoglio',
-    unicorno: 'Unicorno', fenice: 'Fenice', fantasmino: 'Fantasmino', yeti: 'Yeti' };
+    unicorno: 'Unicorno', fenice: 'Fenice', fantasmino: 'Fantasmino', yeti: 'Yeti', tartaruga: 'Tartaruga' };
 
   // Luoghi: ognuno ha il suo gioco. La casa cambia con la specie.
   const LUOGHI = {
@@ -21,7 +21,7 @@
     parco: { nome: 'Parco', gioco: 'palla', titolo: 'Palla in aria' },
     spiaggia: { nome: 'Spiaggia', gioco: 'corsa', titolo: 'Corsa sulla sabbia' }
   };
-  const TANE = { gatto: 'la sua cesta', cane: 'la sua cesta', drago: 'la grotta del tesoro', germoglio: 'la serra', unicorno: 'la stalla', fenice: 'il nido', fantasmino: 'la soffitta', yeti: 'l’igloo' };
+  const TANE = { gatto: 'la sua cesta', cane: 'la sua cesta', drago: 'la grotta del tesoro', germoglio: 'la serra', unicorno: 'la stalla', fenice: 'il nido', fantasmino: 'la soffitta', yeti: 'l’igloo', tartaruga: 'il laghetto' };
 
   // Ogni specie ha un piatto preferito, che dà più gioia
   const CIBI = {
@@ -30,7 +30,7 @@
     dolce: { nome: 'Dolcetto', fame: 10, gioia: 14, salute: -3, pulizia: -6 }
   };
   const PREFERITO = { gatto: 'pappa', cane: 'pappa', drago: 'dolce', germoglio: 'carota',
-    unicorno: 'dolce', fenice: 'carota', fantasmino: 'dolce', yeti: 'pappa' };
+    unicorno: 'dolce', fenice: 'carota', fantasmino: 'dolce', yeti: 'pappa', tartaruga: 'carota' };
 
   // Accessori: si comprano solo con le monete finte del gioco. Con "festa" si vendono solo in quel periodo.
   const ACCESSORI = {

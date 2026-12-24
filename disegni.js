@@ -32,7 +32,8 @@
     gatto: { m: '#f6a14f', d: '#d97a2b', b: '#fff3dc', i: '#f7a3a0' }, cane: { m: '#e3b07c', d: '#b0764a', b: '#fff3dc', i: '#f7a3a0' },
     drago: { m: '#a57be3', d: '#7a50bd', b: '#e6d6fb', i: '#ff9d5c' }, germoglio: { m: '#ffd04a', d: '#e6a21f', b: '#fff1bd', i: '#3fae6a' },
     unicorno: { m: '#fff0f7', d: '#e6b7d4', b: '#ffffff', i: '#f7b6d2' }, fenice: { m: '#f7663a', d: '#cf3f1d', b: '#ffd9a0', i: '#ffc93a' },
-    fantasmino: { m: '#f3f4ff', d: '#c3c8ee', b: '#ffffff', i: '#c3c8ee' }, yeti: { m: '#bfe6f5', d: '#86bdd8', b: '#f4fdff', i: '#fff3dc' }
+    fantasmino: { m: '#f3f4ff', d: '#c3c8ee', b: '#ffffff', i: '#c3c8ee' }, yeti: { m: '#bfe6f5', d: '#86bdd8', b: '#f4fdff', i: '#fff3dc' },
+    tartaruga: { m: '#a5dc8a', d: '#6cb35c', b: '#f8efc0', i: '#c98a4b' }
   };
   const SPINOSO = { m: '#4fb573', d: '#2f8f57', b: '#d8f3cf', i: '#ff7d9c' };
   const HEAD = 'M232 140A72 60 0 1 1 88 140A72 60 0 1 1 232 140Z', BODY = 'M205 214A45 40 0 1 1 115 214A45 40 0 1 1 205 214Z';
@@ -45,6 +46,11 @@
     const tail = f => { c.save(); c.translate(200, 232); c.rotate(wag * .09); c.translate(-200, -232); f(); c.restore(); };
     if (sp === 'gatto') tail(() => S('M196 236C236 240 252 214 240 190 236 180 222 184 224 194 230 212 216 220 196 214Z', q.d));
     if (sp === 'cane') tail(() => S('M196 236C226 232 242 212 238 192 228 184 216 200 196 216Z', q.d));
+    if (sp === 'tartaruga') {
+      tail(() => S('M200 236C222 236 238 244 248 256 228 262 208 256 194 248Z', q.m));
+      const g = 'M78 214C70 168 112 146 160 146S250 168 242 214C238 244 206 254 160 254S82 244 78 214Z';
+      S(g, q.i); clip(g, () => { L('M104 146 122 184 96 214 116 256M216 146 198 184 224 214 204 256M122 184H198M60 214H96M224 214H260', mix(q.i, K, .45), lw * .8); alpha(.35, () => E(96, 180, 9, 16, '#ffffff', 0, .5)); }); L(g, K, lw);
+    }
     if (sp === 'unicorno') tail(() => [['#f0568c', 0], ['#ffc93a', 9], ['#58c3e0', 18], ['#9468d8', 27]].forEach(([f, d]) => S(`M194 ${212 + d * .5}C222 ${196 + d} 246 ${200 + d} 256 ${222 + d * .8} 236 ${212 + d} 220 ${222 + d * .7} 196 ${226 + d * .4}Z`, f, lw * .6)));
     if (sp === 'drago') {
       tail(() => S('M194 240C236 252 262 234 262 208L276 206 262 184 246 204 253 207C246 224 222 226 196 214Z', q.d));
@@ -68,6 +74,7 @@
     if (hat) return;
     if (sp === 'gatto') P('M136 88Q142 106 147 87ZM154 82Q160 106 166 82ZM173 87Q178 106 184 88Z', q.d);
     if (sp === 'drago') S('M138 86 146 66 156 80 164 60 172 80 182 68 186 88Q160 76 138 86Z', q.i);
+    if (sp === 'tartaruga') for (const [x, y, r] of [[142, 94, 6], [160, 88, 8], [179, 95, 6]]) E(x, y, r, r * .8, q.d);
     if (sp === 'fenice') { S('M136 90C116 74 118 56 126 46 132 58 140 62 146 64 144 48 152 34 164 24 164 40 174 48 176 62 184 58 190 52 194 44 204 62 200 78 184 90Q160 78 136 90Z', '#ffc93a'); P('M150 84C144 70 154 60 162 48 164 62 174 68 170 84Z', '#ff9a4a'); }
     if (sp === 'germoglio' && fase !== 'cactus') {
       L('M160 84C160 74 158 66 160 56', K, lw * 2); L('M160 84C160 74 158 66 160 56', '#2f8f57', lw);
@@ -93,6 +100,7 @@
     if (sp === 'fenice') { S('M142 158Q160 146 178 158 172 178 160 182 148 178 142 158Z', '#ffc93a'); L('M146 164Q160 172 174 164', K, lw * .7); if (eat && Date.now() % 300 < 150) E(160, 172, 9, 6, '#8a2430'); return; }
     if (sp === 'cane') S('M147 156Q160 148 173 156 171 167 160 168 149 167 147 156Z', K, 0);
     else if (sp === 'drago') { E(153, 158, 2.6, 3.4, K); E(167, 158, 2.6, 3.4, K); }
+    else if (sp === 'tartaruga') { E(154, 158, 2, 2.6, K); E(166, 158, 2, 2.6, K); }
     else if (sp !== 'fantasmino') P('M154 157Q160 154 166 157 164 163 160 164 156 163 154 157Z', sp === 'gatto' ? '#c2404f' : sp === 'yeti' ? '#5a9ab8' : sp === 'germoglio' ? '#e6a21f' : '#d86a95');
     if (eat && Date.now() % 300 < 150) E(160, 176, 9, 8, '#8a2430', lw * .7);
     else if (m === 'felice') { S('M147 169Q160 175 173 169 171 187 160 187 149 187 147 169Z', '#8a2430', lw * .8); E(160, 183, 6, 3, '#ff7f86'); if (sp === 'yeti') P('M151 171 154 178 157 172ZM163 172 166 178 169 171Z', '#ffffff'); }
@@ -154,6 +162,7 @@
       const B = yeti ? YBODY : BODY; S(B, q.m); shade(B, 'M200 166Q208 230 156 260L230 262V166Z');
       E(160, 222, 26, 26, q.b);
       if (sp === 'drago') L('M142 214Q160 220 178 214M140 226Q160 232 180 226M146 238Q160 242 174 238', mix(q.d, '#ffffff', .3), lw * .7);
+      if (sp === 'tartaruga') L('M160 197V247M136 214Q160 220 184 214M137 231Q160 238 183 231', mix(q.b, '#8a6a2a', .4), lw * .6);
       if (sp !== 'fenice') twin(() => S('M122 200C106 210 106 230 118 234 128 234 132 218 134 206Z', q.m));
       if (spin) L('M128 232V240M192 226V234', '#fff3dc', lw * .8);
     });
@@ -200,16 +209,18 @@
   let bg = null, bgKey = '';
   /* Case: finestra (o apertura) da cui si vede il cielo, arredo e lettino */
   const LETTO = { x: 236, y: 250 };
+  // Case all'aperto: il cielo si vede tutto, senza finestra
+  const aperta = sp => sp === 'fenice' || sp === 'tartaruga';
   const ROOM = {
     gatto: { win: 'M40 40H124V116H40Z', wall: '#ffdcb8', floor: '#d69a62' }, cane: { win: 'M40 40H124V116H40Z', wall: '#bfe0f2', floor: '#cf9a66' },
     unicorno: { win: 'M42 116V72A40 40 0 0 1 122 72V116Z', wall: '#d08f58', floor: '#f2d27c' }, drago: { win: 'M34 132C20 96 40 48 78 42 116 38 138 74 130 104 128 122 110 134 84 130 62 128 48 138 34 132Z', wall: '#77688f', floor: '#5b4e70' },
     germoglio: { win: 'M0 0H320V176H0Z', wall: '#dff3e2', floor: '#c98a5c' }, fenice: { win: 'M0 0H320V280H0Z', wall: '#ffffff', floor: '#8a5a3a' },
-    fantasmino: { win: 'M44 80A38 38 0 1 1 120 80A38 38 0 1 1 44 80Z', wall: '#75629c', floor: '#8a6a58' }, yeti: { win: 'M40 124V84A40 40 0 0 1 120 84V124Z', wall: '#cfeaf6', floor: '#eef8fc' }
+    fantasmino: { win: 'M44 80A38 38 0 1 1 120 80A38 38 0 1 1 44 80Z', wall: '#75629c', floor: '#8a6a58' }, yeti: { win: 'M40 124V84A40 40 0 0 1 120 84V124Z', wall: '#cfeaf6', floor: '#eef8fc' }, tartaruga: { win: 'M0 0H320V280H0Z', wall: '#ffffff', floor: '#86c457' }
   };
   function room(sp, dim) {
     const R = ROOM[sp], w = path(R.win);
     // Parete con il buco della finestra
-    if (sp !== 'fenice') { const p = new Path2D(); p.rect(0, 0, 320, 206); p.addPath(w); c.fillStyle = dim(R.wall); c.fill(p, 'evenodd'); }
+    if (!aperta(sp)) { const p = new Path2D(); p.rect(0, 0, 320, 206); p.addPath(w); c.fillStyle = dim(R.wall); c.fill(p, 'evenodd'); }
     const floor = () => { P('M0 200H320V280H0Z', dim(R.floor)); L('M0 200H320', K, 3.5); };
     const planks = col => L('M0 222H320M0 248H320M60 200V222M170 200V222M280 200V222M110 222V248M230 222V248M50 248V280M180 248V280M290 248V280', dim(col), 2);
     if (sp === 'gatto' || sp === 'cane') {
@@ -243,6 +254,11 @@
       for (const [x, y, r] of [[44, 240, .4], [70, 262, 2.6], [120, 236, -.3], [290, 64, -2], [312, 44, -1.2], [270, 84, 2.8]]) E(x, y, 17, 8, dim('#4fb562'), 3, r);
       for (const [x, y] of [[60, 238], [104, 260]]) E(x, y, 6, 6, dim('#e0363b'), 2.6);
     }
+    if (sp === 'tartaruga') {
+      P('M0 186C80 176 240 176 320 186V280H0Z', dim('#8fce63')); S('M-10 216C40 194 280 192 330 210V290H-10Z', dim('#e8cf8f'), 3); S('M-10 228C50 206 270 204 330 222V290H-10Z', dim('#58bfe0'), 3); alpha(.75, () => L('M20 246H52M96 268H132M150 228H176M262 272H292M66 230H84', '#ffffff', 3));
+      for (const [x, h] of [[18, 92], [34, 70], [300, 80]]) { L(`M${x} 226Q${x + 5} ${226 - h * .5} ${x} ${226 - h}`, K, 7); L(`M${x} 226Q${x + 5} ${226 - h * .5} ${x} ${226 - h}`, dim('#4fb562'), 3.4); S(`M${x - 6} ${226 - h}V${206 - h}Q${x} ${198 - h} ${x + 6} ${206 - h}V${226 - h}Q${x} ${232 - h} ${x - 6} ${226 - h}Z`, dim('#8a5530'), 3); }
+      for (const [x, y, k, fior] of [[46, 262, 1, 1], [104, 238, .7, 0], [150, 270, .8, 0]]) at(x, y, k, () => { S('M0 0L24 -9C34 2 18 12 0 12S-32 6 -28 -3 -8 -13 14 -11Z', dim('#4fb562'), 3); if (fior) { for (const r of [-.9, -.45, 0, .45, .9]) { c.save(); c.translate(-4, -4); c.rotate(r); S('M0 2C-7 -6 -5 -16 0 -20 5 -16 7 -6 0 2Z', dim('#f7a8c4'), 2.4); c.restore(); } E(-4, -5, 4, 3, dim('#ffd23f')); } });
+    }
     if (sp === 'fantasmino') {
       floor(); planks('#6d5142'); for (const d of ['M-10 90 120 -20 146 -20 -10 116Z', 'M330 90 200 -20 174 -20 330 116Z']) S(d, dim('#8a6a58'), 3.5); S(R.win, null, 9); L(R.win, dim('#e8c79a'), 4); L('M82 42V118M44 80H120', K, 4);
       L('M320 0 256 18M320 0 276 56M320 0 304 74M276 12Q276 30 290 34 296 48 312 46', '#e6e0f5', 2); S('M150 150H204V200H150Z', dim('#b07a4a'), 3.5); L('M150 175H204', K, 3); for (const y of [163, 188]) E(177, y, 4, 4, dim('#ffd23f'), 2); at(177, 150, 1, () => { S('M-5 0V-18H5V0Z', '#fff6e2', 2.6); S('M0 -18C-6 -24 -2 -30 0 -34 2 -30 6 -24 0 -18Z', '#ffb03a', 2.4); }); S('M22 212H76V240H22Z', dim('#c98a55'), 3.5); L('M22 212 49 226 76 212', K, 3);
@@ -263,6 +279,7 @@
       if (sp === 'germoglio') { if (!front) { E(0, -20, 62, 14, dim('#c9683c'), 4); E(0, -18, 52, 10, dim('#6b4a32')); } else { S('M-62 -20C-60 -4 60 -4 62 -20L50 18H-50Z', dim('#e07f4f'), 4); L('M-55 1Q0 14 55 1', dim('#c05f36'), 3.5); } }
       if (sp === 'fenice') { const f = dim('#b97d48'); if (!front) { E(0, -14, 66, 18, f, 4); E(0, -11, 52, 12, dim('#ff9a4a')); } else { S('M-66 -14C-62 20 62 20 66 -14Q0 14 -66 -14Z', f, 4); L('M-60 -6 -20 12M-40 -2 10 13M-10 4 40 8M10 4 58 -8M-58 -12 -66 -22M56 -10 70 -18', dim('#7a4a2b'), 3.5); } }
       if (sp === 'fantasmino') { const f = dim('#9a6237'); if (!front) { S('M-62 -14 -56 -62Q0 -78 56 -62L62 -14Z', f, 4); P('M-50 -18 -46 -54Q0 -66 46 -54L50 -18Z', dim('#6b3f63')); } else { S('M-64 -14H64V18H-64Z', f, 4); L('M-40 -14V18M40 -14V18', dim('#ffd23f'), 6); S('M-9 -18H9V-2H-9Z', dim('#ffd23f'), 3); } }
+      if (sp === 'tartaruga') { if (!front) S('M-74 8C-78 -20 -40 -32 0 -32S78 -20 74 8Z', dim('#a9a3a8'), 4); else { S('M-76 8C-60 -10 -46 0 -34 -8 -20 -14 -10 0 4 -7 18 -14 30 0 42 -7 56 -12 66 -2 76 8 60 22 -60 22 -76 8Z', dim('#74c96f'), 4); L('M-50 8l-3 -6M-10 9l3 -6M34 8l-3 -6', dim('#3f8f4c'), 3); } }
       if (sp === 'yeti') { if (!front) S('M-70 -22Q0 -32 70 -22V8H-70Z', dim('#8fcbe6'), 4); else { S('M-72 -10C-60 -18 -50 -4 -38 -12 -26 -18 -16 -4 -4 -12 8 -18 18 -4 30 -12 42 -18 52 -4 72 -10L68 16H-68Z', dim('#fff3dc'), 4); L('M-40 4l4 5M-10 2l4 5M22 4l4 5M50 3l4 5', dim('#d9b684'), 3); } }
     });
   }
@@ -326,7 +343,7 @@
     }
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(bg, 0, 0); c.restore();
     c.lineJoin = c.lineCap = 'round';
-    if (casa && sp !== 'fenice') return;
+    if (casa && !aperta(sp)) return;
     const t = now(), col = night ? '#6b6a94' : me === 'temporale' ? '#78819a' : grey ? '#e4ebef' : '#ffffff';
     for (const [x, y, k] of grey ? [[0, 40, 1], [90, 64, .85], [180, 34, 1.05], [270, 58, .9], [350, 40, 1]] : night ? [] : [[20, 46, .75], [230, 84, .6]]) cloud((x + t / 360) % 430 - 55, y, k, col);
     if (natale && st === 'inverno' && luogo === 'prato') {
@@ -336,7 +353,7 @@
   }
   // In casa il tempo si vede solo dalla finestra
   function weather(sc, luogo, sp) {
-    if (luogo !== 'casa' || sp === 'fenice') return fall(sc);
+    if (luogo !== 'casa' || aperta(sp)) return fall(sc);
     clip(ROOM[sp].win, () => { c.translate(20, 20); c.scale(.62, .62); if (sp === 'germoglio') { c.setTransform(c.canvas.width / 320, 0, 0, c.canvas.width / 320, 0, 0); } fall(sc); });
     const w = ROOM[sp].win; if (sp !== 'germoglio' && sp !== 'drago') { const m = { unicorno: 'M82 32V116M42 76H122', fantasmino: 'M82 42V118M44 80H120', yeti: '' }[sp] ?? 'M82 40V116M40 78H124'; if (m) { L(m, K, 7); if (sp !== 'fantasmino') L(m, '#ffffff', 3); } }
   }
@@ -417,6 +434,6 @@
   }
   window.Disegni = {
     usa(ctx, fermo) { c = ctx; calm = fermo; },
-    sky, weather, pet, egg, star, heart, coin, poop, fence, thing, hole, plate, bath, germs, bar, still, bed, ball, crab, shell, card, veil, LETTO
+    sky, weather, pet, egg, star, heart, coin, poop, fence, thing, hole, plate, bath, germs, bar, still, bed, ball, crab, shell, card, veil, LETTO, aperta
   };
 })();
