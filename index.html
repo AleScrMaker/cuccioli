@@ -83,7 +83,7 @@ h2{margin:0 0 10px;font:700 22px/1.1 "Pixelify Sans",ui-monospace,monospace}
 <footer><button id="piazza" aria-pressed="false">Vai in piazza</button><button id="fast" aria-pressed="false">Tempo veloce</button><button id="reset">Nuovo uovo</button></footer>
 </div>
 <section id="try">Strumenti di prova
-<div><label>Meteo<select id="t-meteo"><option value="sereno">Sereno<option value="nuvole">Nuvoloso<option value="pioggia">Pioggia<option value="temporale">Temporale<option value="neve">Neve<option value="nebbia">Nebbia</select></label>
+<div><label>Meteo<select id="t-meteo"><option value="">Automatico<option value="sereno">Sereno<option value="nuvole">Nuvoloso<option value="pioggia">Pioggia<option value="temporale">Temporale<option value="neve">Neve<option value="nebbia">Nebbia</select></label>
 <label>Stagione<select id="t-stagione"><option value="">Quella di oggi<option value="primavera">Primavera<option value="estate">Estate<option value="autunno">Autunno<option value="inverno">Inverno</select></label>
 <label>Momento<select id="t-ora"><option value="">Adesso<option value="giorno">Giorno<option value="tramonto">Tramonto<option value="notte">Notte</select></label></div></section>
 <section id="extra">
@@ -252,7 +252,8 @@ function heart(x,y){px(x-3,y-2,2,3,'#f4573f');px(x+1,y-2,2,3,'#f4573f');px(x-2,y
 const LAND={ // colline lontane, collina vicina, prato, bordo, ciuffi
   primavera:['#a5dfa0','#86d08a','#5cbb66','#83d67f','#3f9a50'],estate:['#c9d978','#a3cb62','#6fb046','#9ace5c','#4f8f35'],
   autunno:['#e9b070','#d98c4a','#b9803a','#d9a24e','#8f5a2a'],inverno:['#dbeaf3','#c7ddec','#eef6fa','#ffffff','#c3d8e6']};
-const scene=()=>{const d=new Date(),st=$('t-stagione').value||R.season(d);return{st,ora:$('t-ora').value||R.daypart(d,st),me:$('t-meteo').value}};
+let real=null; // meteo del posto, se il giocatore ha dato la posizione
+const scene=()=>{const d=new Date(),st=$('t-stagione').value||R.season(d);return{st,ora:$('t-ora').value||R.daypart(d,st),me:$('t-meteo').value||real||R.surpriseWeather(d,st)}};
 const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
 function sky(){
   const{st,ora,me}=scene(),night=ora=='notte',grey=me!='sereno',t=calm?0:Date.now();
@@ -428,8 +429,8 @@ function online(){
 // Meteo reale: si chiede la posizione solo dopo un tocco, poi ci si ricorda della scelta
 async function realWeather(){
   put($('wx'),'Cerco il meteo…');
-  try{$('t-meteo').value=await Rete.meteo();put($('wx'),`Meteo vero: ${$('t-meteo').selectedOptions[0].textContent.trim().toLowerCase()}`);try{localStorage.setItem('cucciolo-meteo','1')}catch{}}
-  catch{put($('wx'),'Meteo non disponibile, riprova')}
+  try{real=await Rete.meteo();put($('wx'),`Meteo vero: ${real}`);try{localStorage.setItem('cucciolo-meteo','1')}catch{}}
+  catch{real=null;put($('wx'),'Usa il meteo vero');say('Posizione o meteo non disponibili: resta il meteo a sorpresa.',5000)}
 }
 $('wx').onclick=realWeather;
 try{if(localStorage.getItem('cucciolo-meteo'))realWeather()}catch{}

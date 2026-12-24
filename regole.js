@@ -31,6 +31,21 @@
     return h < alba || h >= sera + 2 ? 'notte' : h < alba + 1 || h >= sera ? 'tramonto' : 'giorno';
   }
 
+  // Meteo a sorpresa per chi non dà la posizione: cambia ogni 3 ore, è adatto alla stagione
+  // ed è uguale per tutti nello stesso momento. I numeri sono probabilità su 100.
+  const CLIMA = {
+    inverno: { sereno: 25, nuvole: 25, pioggia: 15, neve: 20, nebbia: 15 },
+    primavera: { sereno: 40, nuvole: 25, pioggia: 25, temporale: 10 },
+    estate: { sereno: 65, nuvole: 15, pioggia: 5, temporale: 15 },
+    autunno: { sereno: 25, nuvole: 25, pioggia: 25, temporale: 5, nebbia: 20 }
+  };
+  function surpriseWeather(d, stagione) {
+    let n = (d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate()) * 8 + Math.floor(d.getHours() / 3);
+    n = Math.imul(n ^ (n >>> 15), 0x2c1b3c6d); n = Math.imul(n ^ (n >>> 12), 0x297a2d39); n = (n ^ (n >>> 15)) >>> 0;
+    let r = n % 100;
+    for (const [k, p] of Object.entries(CLIMA[stagione])) { if (r < p) return k; r -= p; }
+  }
+
   function create() {
     return { v: 1, nome: '', specie: 'gatto', fase: 'uovo', crepe: 0, eta: 0, fame: 70, gioia: 70, energia: 85,
       pulizia: 90, salute: 100, dorme: false, bisogni: 0, prossimo: 4 * H, cura: 70, stelle: 0, record: 0, conta: {}, badge: [], album: [] };
@@ -173,6 +188,6 @@
     return `${n} sta bene.`;
   }
 
-  const api = { create, restart, season, daypart, SPECIE, CIBI, advance, act, award, BADGE, mood, hint, NEEDS };
+  const api = { create, restart, season, daypart, surpriseWeather, CLIMA, SPECIE, CIBI, advance, act, award, BADGE, mood, hint, NEEDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regole = api;
 })(typeof self !== 'undefined' ? self : this);
