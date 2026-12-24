@@ -560,8 +560,25 @@
       if (fase >= 6) { E(0, -127, 27, 6, '#3b2a3f', 3.5); S('M-17 -128 -19 -160Q0 -166 19 -160L17 -128Q0 -122 -17 -128Z', '#3b2a3f', 3.5); P('M-17 -138Q0 -132 17 -138L16 -130Q0 -124 -16 -130Z', '#e0363b'); }
     });
   }
-  function quadro(cv, fase) {
-    const keep = c, kc = calm; calm = true; cv.width = 170; cv.height = 200; c = cv.getContext('2d'); c.lineJoin = c.lineCap = 'round'; c.translate(85, 184); pupazzone(0, 0, fase, 1); c = keep; calm = kc;
+  function castello(x, y, fase, k = 1) {
+    at(x * U, y * U, k, () => {
+      const m = '#f0cf8a', o = '#d9ae62', merli = (x, y, w, h) => { const n = 5, p = w / n; let d = `M${x} ${y}`; for (let i = 0; i < n; i++) d += `V${y - h - (i % 2 ? 0 : 7)}H${(x + p * (i + 1)).toFixed(1)}`; S(d + `V${y}Z`, m, 4); P(`M${x + w - 6} ${y - 2}V${y - h + 2}H${x + w - 2}V${y - 2}Z`, o); };
+      const punta = (x, y, w) => S(`M${x - w} ${y}L${x} ${y - w * 2.1}L${x + w} ${y}Z`, '#f2795f', 4);
+      alpha(.25, () => E(0, 2, 58, 8, '#27306a'));
+      if (!fase) { S('M-42 2C-36 -14 -18 -20 0 -20S38 -14 42 2Z', m, 4); for (const [a, b] of [[-14, -6], [4, -11], [18, -4]]) E(a, b, 2, 1.6, o); return; }
+      if (fase >= 3) merli(-20, -34, 40, 44);
+      merli(-32, 0, 64, 38);
+      if (fase >= 2) { merli(-52, 0, 24, 58); merli(28, 0, 24, 58); }
+      S('M-11 0V-14C-11 -28 11 -28 11 -14V0Z', '#8a5a34', 3.5);
+      if (fase >= 3) for (const a of [-40, 40, 0]) S(`M${a - 4} ${a ? -34 : -52}V${a ? -42 : -60}Q${a} ${a ? -48 : -66} ${a + 4} ${a ? -42 : -60}V${a ? -34 : -52}Z`, '#8a5a34', 2.4);
+      if (fase >= 4) { punta(-40, -62, 15); punta(40, -62, 15); }
+      if (fase >= 5) { for (const [a, b, r, f] of [[-24, -10, 5, '#f7a8c4'], [24, -10, 5, '#58c3e0'], [-40, -18, 4.5, '#ffffff'], [40, -18, 4.5, '#ffd23f']]) E(a, b, r, r * .85, f, 2.2); at(0, -30, .5, () => S(STAR, '#f2795f', 5)); }
+      if (fase >= 6) { L('M0 -78V-116', K, 5); S('M2 -116 32 -106 2 -95Z', '#e0363b', 3.5); for (const a of [-40, 40]) { L(`M${a} -92V-108`, K, 4); S(`M${a} -108 ${a + 14} -103 ${a} -98Z`, '#ffd23f', 2.6); } }
+    });
+  }
+  const opera = (tipo, ...v) => (tipo === 'castello' ? castello : pupazzone)(...v);
+  function quadro(cv, fase, tipo) {
+    const keep = c, kc = calm; calm = true; cv.width = 170; cv.height = 200; c = cv.getContext('2d'); c.lineJoin = c.lineCap = 'round'; c.translate(85, 184); opera(tipo, 0, tipo === 'castello' ? -10 : 0, fase, 1); c = keep; calm = kc;
   }
   const muretto = (x, y, k = 1) => at(x * U, y * U, k, () => { S('M-46 4V-18Q-46 -26 -38 -26H38Q46 -26 46 -18V4Z', '#eef8fc', 3.5); L('M-46 -10H46M-16 -26V-10M16 -26V-10M-30 -10V4M0 -10V4M30 -10V4', '#a9c9de', 2.4); });
   const palladineve = (x, y, r) => { E(x * U, y * U, r, r, '#ffffff', 3); E(x * U + r * .3, y * U + r * .3, r * .5, r * .5, '#cfe3ef'); };
@@ -638,6 +655,6 @@
   }
   window.Disegni = {
     usa(ctx, fermo) { c = ctx; calm = fermo; },
-    sky, weather, pet, egg, star, heart, coin, poop, fence, thing, hole, plate, bath, germs, bar, still, bed, ball, crab, shell, card, veil, LETTO, aperta, tinta, trovato, buca, percorso, mezzo, pupazzone, quadro, muretto, palladineve, schizzo, vigilia, casina, tettoY, pacco, slittona
+    sky, weather, pet, egg, star, heart, coin, poop, fence, thing, hole, plate, bath, germs, bar, still, bed, ball, crab, shell, card, veil, LETTO, aperta, tinta, trovato, buca, percorso, mezzo, opera, quadro, muretto, palladineve, schizzo, vigilia, casina, tettoY, pacco, slittona
   };
 })();

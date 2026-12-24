@@ -23,8 +23,8 @@
     }
   } : null;
 
-  // Pupazzo della settimana: una riga condivisa, con un nome uguale per tutti
-  const riga = sett => `pupazzo${sett}neve0`;
+  // Pupazzo (o castello) della settimana: una riga condivisa, con un nome uguale per tutti
+  const riga = sett => sett[0] === 's' ? `castello${sett.slice(1)}sabb` : `pupazzo${sett}neve0`;
   const pupazzo = attiva ? {
     leggi: sett => salvataggio.leggi(riga(sett)),
     async scrivi(sett, dati) {

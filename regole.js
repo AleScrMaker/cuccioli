@@ -108,6 +108,12 @@
   };
   // Il pupazzo della settimana: ognuno aggiunge le palle di neve vinte giocando.
   // In rete c'è un conteggio per giocatore e vale sempre il più alto, così due invii insieme non si cancellano.
+  // D'inverno è un pupazzo di neve, d'estate un castello di sabbia (la settimana comincia con "s")
+  const OPERE = {
+    inverno: { id: 'pupazzo', nome: 'Pupazzo della settimana', cosa: 'Pupazzo', uno: 'palla di neve', tanti: 'palle di neve', prima: '' },
+    estate: { id: 'castello', nome: 'Castello della settimana', cosa: 'Castello', uno: 'secchiello di sabbia', tanti: 'secchielli di sabbia', prima: 's' }
+  };
+  const operaDi = sett => String(sett)[0] === 's' ? OPERE.estate : OPERE.inverno;
   const PUPAZZO = { fasi: [5, 12, 20, 26, 33, 40], premio: 40 };
   const lunedi = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7); return `${x.getFullYear()}${String(x.getMonth() + 1).padStart(2, '0')}${String(x.getDate()).padStart(2, '0')}`; };
   function unisci(dati, io) {
@@ -225,7 +231,7 @@
     { id: 'vacanza', nome: 'Valigia pronta', come: 'Gioca 5 partite in vacanza', ok: s => s.conta.vacanze >= 5 },
     { id: 'giramondo', nome: 'Giramondo', come: 'Vai in vacanza in tutte le stagioni', ok: s => Object.keys(VACANZE).every(v => s.conta['vacanza_' + v] >= 1) },
     { id: 'insieme', nome: 'Gioco di squadra', come: 'Gioca 3 partite con gli amici', ok: s => s.conta.insieme >= 3 },
-    { id: 'pupazzo', nome: 'Naso di carota', come: 'Completa un pupazzo di neve con gli amici', ok: s => s.conta.pupazzi >= 1 },
+    { id: 'pupazzo', nome: 'Naso di carota', come: 'Completa con gli amici il pupazzo o il castello della settimana', ok: s => s.conta.pupazzi >= 1 },
     { id: 'album', nome: 'Collezionista', come: 'Riempi 4 caselle dell’album', ok: s => s.album.length >= 4 },
     { id: 'grande', nome: 'Tutto cresciuto', come: 'Accompagnalo all’età adulta', ok: adulto }
   ];
@@ -310,15 +316,15 @@
       return [s, `${SPECIE[value]}: tocca l’uovo per farlo nascere.`, true];
     }
     if (what === 'neve') {
-      if (s.neve < 1) return [s, 'Gioca una partita per avere palle di neve.', false];
+      if (s.neve < 1) return [s, `Gioca una partita per avere ${operaDi(value.sett).tanti}.`, false];
       const p = s.pupazzo.sett === value.sett ? s.pupazzo : { sett: value.sett, id: s.pupazzo.id || value.id, n: 0, premio: false }, q = s.neve;
       s.pupazzo = { ...p, n: p.n + q }; s.neve = 0; s.gioia = clamp(s.gioia + 3); segna('neve', q);
-      return [s, q === 1 ? 'Hai aggiunto 1 palla di neve!' : `Hai aggiunto ${q} palle di neve!`, true];
+      return [s, `Hai aggiunto ${q} ${operaDi(value.sett)[q === 1 ? 'uno' : 'tanti']}!`, true];
     }
     if (what === 'pupazzoFinito') {
       if (!s.pupazzo.n || s.pupazzo.premio) return [s, '', false];
       s.pupazzo = { ...s.pupazzo, premio: true }; s.monete += PUPAZZO.premio; segna('pupazzi');
-      return [s, `Pupazzo finito! +${PUPAZZO.premio} monete a chi ha aiutato.`, true];
+      return [s, `${operaDi(s.pupazzo.sett).cosa} finito! +${PUPAZZO.premio} monete a chi ha aiutato.`, true];
     }
     if (what === 'colora') {
       if (s.fase !== 'uovo' || !Object.hasOwn(COLORI, value)) return [s, '', false];
@@ -458,6 +464,6 @@
     return `${n} sta bene.`;
   }
 
-  const api = { create, restart, cresci, progresso, aggiorna, AL_GIORNO, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, FRASI, AUGURI, INSIEME, PUPAZZO, lunedi, unisci, classifica, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
+  const api = { create, restart, cresci, progresso, aggiorna, AL_GIORNO, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, FRASI, AUGURI, INSIEME, OPERE, PUPAZZO, lunedi, unisci, classifica, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regole = api;
 })(typeof self !== 'undefined' ? self : this);
