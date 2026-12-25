@@ -158,6 +158,9 @@
     { id: 'palla', testo: 'Gioca a palla al parco', k: 'gioco_palla', n: 1, premio: 15 },
     { id: 'corsa', testo: 'Corri sulla spiaggia', k: 'gioco_corsa', n: 1, premio: 15 },
     { id: 'vacanza', testo: 'Gioca in vacanza', k: 'vacanze', n: 1, premio: 20 },
+    { id: 'puzzle', testo: 'Finisci un puzzle', k: 'gioco_puzzle', n: 1, premio: 15 },
+    { id: 'indovinelli', testo: 'Rispondi agli indovinelli', k: 'gioco_indovinelli', n: 1, premio: 15 },
+    { id: 'colora', testo: 'Colora un disegno', k: 'gioco_colora', n: 1, premio: 15 },
     { id: 'insieme', testo: 'Gioca con gli amici in piazza', k: 'insieme', n: 1, premio: 30, dove: 'piazza' },
     { id: 'saluti', testo: 'Saluta 2 volte in piazza', k: 'saluta', n: 2, premio: 20, dove: 'piazza' },
     { id: 'regali', testo: 'Regala una stella in piazza', k: 'dona', n: 1, premio: 25, dove: 'piazza' },
@@ -231,6 +234,8 @@
     { id: 'moda', nome: 'Alla moda', come: 'Compra 3 accessori', ok: s => s.armadio.length >= 3 },
     { id: 'festa', nome: 'Spirito di festa', come: 'Gioca a un gioco delle feste', ok: s => s.conta.feste >= 1 },
     { id: 'luoghi', nome: 'Esploratore', come: 'Gioca in tutti e 4 i luoghi', ok: s => Object.values(LUOGHI).every(l => !l.gioco || s.conta['gioco_' + l.gioco] >= 1) },
+    { id: 'testafina', nome: 'Testa fina', come: 'Finisci 3 puzzle e 3 giri di indovinelli', ok: s => s.conta.gioco_puzzle >= 3 && s.conta.gioco_indovinelli >= 3 },
+    { id: 'pittore', nome: 'Piccolo pittore', come: 'Colora 3 disegni', ok: s => s.conta.gioco_colora >= 3 },
     { id: 'vacanza', nome: 'Valigia pronta', come: 'Gioca 5 partite in vacanza', ok: s => s.conta.vacanze >= 5 },
     { id: 'giramondo', nome: 'Giramondo', come: 'Vai in vacanza in tutte le stagioni', ok: s => Object.keys(VACANZE).every(v => s.conta['vacanza_' + v] >= 1) },
     { id: 'insieme', nome: 'Gioco di squadra', come: 'Gioca 3 partite con gli amici', ok: s => s.conta.insieme >= 3 },
@@ -449,6 +454,12 @@
       if (vacanza) { segna('vacanze'); segna('vacanza_' + vacanza); }
       if (festa) { segna('feste'); s.monete += stelle; return [s, `Hai vinto ${stelle} ${stelle === 1 ? 'stella' : 'stelle'} e altrettante monete.`, true]; }
       return [s, stelle === 1 ? 'Hai vinto 1 stella.' : `Hai vinto ${stelle} stelle.`, true];
+    }
+    // Puzzle, indovinelli e disegni: non stancano, quindi vanno bene anche quando ha poca energia
+    if (what === 'tranquillo') {
+      const monete = Math.max(0, Math.min(8, Math.round(value.monete)));
+      s.gioia = clamp(s.gioia + 14); s.monete += monete; segna('giochi'); segna('tranquilli'); segna('gioco_' + value.gioco);
+      return [s, `Hai guadagnato ${monete} ${monete === 1 ? 'moneta' : 'monete'}.`, true];
     }
     if (what === 'insieme') {
       const { punti, premio } = value, stelle = Math.min(12, punti);

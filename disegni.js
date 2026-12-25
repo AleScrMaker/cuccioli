@@ -2,7 +2,7 @@
 // Chi chiama usa coordinate 128×112; qui dentro il foglio misura 320×280 (fattore 2,5).
 (function () {
   const K = '#4a1d22', U = 2.5;
-  let c, calm = false;
+  let c, calm = false, piatto = false;
   const now = () => calm ? 0 : Date.now();
   const cache = new Map();
   const path = d => { let p = cache.get(d); if (!p) cache.set(d, p = new Path2D(d)); return p; };
@@ -25,7 +25,7 @@
   function twin(f) { f(-1); c.save(); c.translate(320, 0); c.scale(-1, 1); f(1); c.restore(); }
   function clip(d, f) { c.save(); c.clip(path(d)); f(); c.restore(); }
   function at(x, y, k, f, rot = 0) { c.save(); c.translate(x, y); c.rotate(rot); c.scale(k, k); f(); c.restore(); }
-  function alpha(a, f) { const o = c.globalAlpha; c.globalAlpha = o * a; f(); c.globalAlpha = o; }
+  function alpha(a, f) { if (piatto) return; const o = c.globalAlpha; c.globalAlpha = o * a; f(); c.globalAlpha = o; }
 
   /* ---------- Animali. Disegnati attorno a x=160, piedi a y=254 ---------- */
   const PAL = {
@@ -254,7 +254,7 @@
   function room(sp, dim) {
     const R = ROOM[sp], w = path(R.win);
     // Parete con il buco della finestra
-    if (!aperta(sp)) { const p = new Path2D(); p.rect(0, 0, 320, 206); p.addPath(w); c.fillStyle = dim(R.wall); c.fill(p, 'evenodd'); }
+    if (!aperta(sp)) { const p = path('M0 0H320V206H0Z' + R.win); c.fillStyle = dim(R.wall); c.fill(p, 'evenodd'); }
     const floor = () => { P('M0 200H320V280H0Z', dim(R.floor)); L('M0 200H320', K, 3.5); };
     const planks = col => L('M0 222H320M0 248H320M60 200V222M170 200V222M280 200V222M110 222V248M230 222V248M50 248V280M180 248V280M290 248V280', dim(col), 2);
     if (sp === 'gatto' || sp === 'cane') {
@@ -265,7 +265,7 @@
       else { S('M176 52H232V96H176Z', dim('#fff3dc'), 3.5); at(204, 74, .9, () => S('M-14 -5C-20 -14 -8 -18 -7 -8 -4 -4 4 -4 7 -8 8 -18 20 -14 14 -5 20 6 8 10 7 2 4 -1 -4 -1 -7 2 -8 10 -20 6 -14 -5Z', dim('#f2a65a'), 3)); E(52, 232, 26, 8, dim('#e0363b'), 3.5); E(52, 229, 19, 5, dim('#8a5530')); at(98, 236, 1, () => { E(0, 0, 11, 11, dim('#74c96f'), 3); L('M-8 -6Q0 0 -6 9M8 -6Q0 0 6 9', '#ffffff', 2); }); }
     }
     if (sp === 'unicorno') {
-      clip('M0 0H320V200H0Z', () => { const p = new Path2D(); p.rect(0, 0, 320, 206); p.addPath(w); c.clip(p, 'evenodd'); for (let i = 0; i < 9; i++) L(`M${i * 40 + 20} 0V200`, dim('#a5683a'), 3); P('M0 24H320V38H0Z', dim('#a5683a')); });
+      clip('M0 0H320V200H0Z', () => { const p = path('M0 0H320V206H0Z' + R.win); c.clip(p, 'evenodd'); for (let i = 0; i < 9; i++) L(`M${i * 40 + 20} 0V200`, dim('#a5683a'), 3); P('M0 24H320V38H0Z', dim('#a5683a')); });
       floor(); for (let i = 0; i < 26; i++) L(`M${(i * 53) % 316} ${208 + (i * 29) % 66}l${i % 2 ? 12 : -11} ${i % 3 * 3 - 3}`, dim(i % 3 ? '#d9ab48' : '#fff0b8'), 2.6);
       at(206, 78, 1, () => { L('M-16 20C-28 -4 -18 -24 0 -24S28 -4 16 20', K, 13); L('M-16 20C-28 -4 -18 -24 0 -24S28 -4 16 20', dim('#ffd23f'), 7.5); });
       S('M0 150H112V162H0ZM0 178H112V190H0Z', dim('#f4e3cb'), 3); S('M102 138H116V210H102Z', dim('#f4e3cb'), 3);
@@ -295,7 +295,7 @@
     }
     if (sp === 'renna') {
       clip('M0 0H320V200H0Z', () => {
-        const p = new Path2D(); p.rect(0, 0, 320, 206); p.addPath(w); c.clip(p, 'evenodd');
+        const p = path('M0 0H320V206H0Z' + R.win); c.clip(p, 'evenodd');
         for (let i = 0; i < 9; i++) L(`M${i * 40 + 4} 0V200`, dim('#a3423a'), 3); P('M0 10H320V24H0ZM0 176H320V190H0Z', dim('#fff3dc')); L('M0 10H320M0 24H320M0 176H320M0 190H320', K, 2.4);
       });
       floor(); for (let i = 0; i < 26; i++) L(`M${(i * 53) % 316} ${208 + (i * 29) % 66}l${i % 2 ? 12 : -11} ${i % 3 * 3 - 3}`, dim(i % 3 ? '#d9ab48' : '#fff0b8'), 2.6);
@@ -307,7 +307,7 @@
     }
     if (sp === 'coniglio') {
       clip('M0 0H320V200H0Z', () => {
-        const p = new Path2D(); p.rect(0, 0, 320, 206); p.addPath(w); c.clip(p, 'evenodd');
+        const p = path('M0 0H320V206H0Z' + R.win); c.clip(p, 'evenodd');
         for (const [x, y, r] of [[150, 40, 10], [180, 120, 14], [250, 90, 9], [20, 160, 12], [300, 140, 13], [140, 170, 8], [14, 40, 9]]) E(x, y, r, r * .7, dim('#a26e47'));
         P('M0 0H320V10Q300 26 280 12 260 28 236 12 214 26 190 12 170 28 146 12 120 26 96 12 70 26 46 12 22 28 0 12Z', dim('#74c96f')); L('M0 12Q22 28 46 12 70 26 96 12 120 26 146 12 170 28 190 12 214 26 236 12 260 28 280 12 300 26 320 10', K, 3);
         for (const [x, h, f] of [[168, 56, '#ff8f3a'], [204, 40, '#ff8f3a'], [288, 50, '#ff8f3a']]) at(x, 14, 1, () => { S(`M-9 0H9C10 ${h * .5} 4 ${h} 0 ${h}S-10 ${h * .5} -9 0Z`, dim(f), 3); L('M-6 12H2M0 24H6', dim('#c96416'), 2.4); });
@@ -320,7 +320,7 @@
     if (sp === 'topo') {
       // Dentro il muro: mattoni, travi, un tubo e l'ingresso ad arco
       clip('M0 0H320V200H0Z', () => {
-        const p = new Path2D(); p.rect(0, 0, 320, 206); p.addPath(w); c.clip(p, 'evenodd');
+        const p = path('M0 0H320V206H0Z' + R.win); c.clip(p, 'evenodd');
         for (let j = 0; j < 7; j++) { L(`M0 ${j * 30 + 16}H320`, dim('#f0d3b8'), 4); for (let i = 0; i < 6; i++) L(`M${i * 60 + (j % 2 ? 34 : 4)} ${j * 30 - 14}v30`, dim('#f0d3b8'), 4); }
         for (const [x, y] of [[126, 78], [246, 108], [66, 48]]) P(`M${x} ${y}h56v26h-56Z`, dim('#c98763'));
         S('M-6 14H326V30H-6Z', dim('#d98b4a'), 3.5); L('M0 19H320', dim('#f7c08a'), 3); S('M128 8H142V36H128ZM262 8H276V36H262Z', dim('#b56a35'), 3.5);
@@ -336,7 +336,7 @@
       L('M320 0 256 18M320 0 276 56M320 0 304 74M276 12Q276 30 290 34 296 48 312 46', '#e6e0f5', 2); S('M150 150H204V200H150Z', dim('#b07a4a'), 3.5); L('M150 175H204', K, 3); for (const y of [163, 188]) E(177, y, 4, 4, dim('#ffd23f'), 2); at(177, 150, 1, () => { S('M-5 0V-18H5V0Z', '#fff6e2', 2.6); S('M0 -18C-6 -24 -2 -30 0 -34 2 -30 6 -24 0 -18Z', '#ffb03a', 2.4); }); S('M22 212H76V240H22Z', dim('#c98a55'), 3.5); L('M22 212 49 226 76 212', K, 3);
     }
     if (sp === 'yeti') {
-      clip('M0 0H320V200H0Z', () => { const p = new Path2D(); p.rect(0, 0, 320, 206); p.addPath(w); c.clip(p, 'evenodd'); for (let j = 0; j < 6; j++) { L(`M0 ${j * 38}Q160 ${j * 38 - 14} 320 ${j * 38}`, dim('#93c7de'), 3); for (let i = 0; i < 6; i++) L(`M${i * 62 + (j % 2 ? 30 : 0)} ${j * 38 - 8}v38`, dim('#93c7de'), 3); } });
+      clip('M0 0H320V200H0Z', () => { const p = path('M0 0H320V206H0Z' + R.win); c.clip(p, 'evenodd'); for (let j = 0; j < 6; j++) { L(`M0 ${j * 38}Q160 ${j * 38 - 14} 320 ${j * 38}`, dim('#93c7de'), 3); for (let i = 0; i < 6; i++) L(`M${i * 62 + (j % 2 ? 30 : 0)} ${j * 38 - 8}v38`, dim('#93c7de'), 3); } });
       floor(); for (const [x, y] of [[50, 232], [140, 262], [110, 224]]) E(x, y, 24, 5, dim('#cfe4ee')); S(R.win, null, 9); L(R.win, dim('#ffffff'), 5);
       at(190, 0, 1, () => { L('M0 0V52', K, 3); S('M-14 52H14V84H-14Z', '#ffe27a', 3.5); S('M-18 46H18V54H-18ZM-18 82H18V90H-18Z', dim('#4f8fb0'), 3); }); at(54, 226, 1, () => { S('M-22 0C-10 -14 10 -12 18 -2L30 -10V12L18 4C10 14 -10 12 -22 0Z', dim('#58a6cf'), 3.5); E(-11, -2, 2.4, 2.4, K); });
     }
@@ -655,7 +655,8 @@
     pet(30, 55.5, { umore: 'sereno', ...o, scala: .54, fissa: true }); c = keep; calm = kc;
   }
   window.Disegni = {
-    usa(ctx, fermo) { c = ctx; calm = fermo; },
+    // senzaOmbre: solo tinte piatte, per i disegni da colorare
+    usa(ctx, fermo, senzaOmbre) { c = ctx; calm = fermo; piatto = !!senzaOmbre; },
     sky, weather, pet, egg, star, heart, coin, poop, fence, thing, hole, plate, bath, germs, bar, still, bed, ball, crab, shell, card, veil, LETTO, aperta, tinta, trovato, buca, percorso, mezzo, opera, quadro, muretto, palladineve, schizzo, vigilia, casina, tettoY, pacco, slittona
   };
 })();

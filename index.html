@@ -45,6 +45,11 @@ footer button{flex:1 1 130px;background:var(--card);font-size:14px}
 footer button[aria-pressed=true]{background:var(--ink);color:#fff}
 #acts[hidden],#pz[hidden],#pick[hidden],#places[hidden],#food[hidden],#games[hidden],#quest[hidden]{display:none}
 #games{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}#games button{min-height:62px;font-size:14px;padding:4px 6px}#games button:last-child{background:var(--card)}
+#games .calmo{background:#dcd0f5}
+#calcorpo{display:grid;gap:12px}#calcorpo p{margin:0}#calcorpo>canvas{width:100%;max-width:58vh;margin:auto;cursor:pointer}#calcorpo .caltesto,#calcorpo .calaiuto{min-height:42px;font-size:15px;line-height:1.35;display:grid;place-items:center;text-align:center}
+#calcorpo button{padding:10px 12px;box-shadow:none}#calcorpo .chiaro{background:#fff}#calcorpo button[hidden]{display:none}.calscelte{display:grid;gap:8px}#calcorpo .due{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#calcorpo .caldomanda{font-size:19px;line-height:1.35}.calscelte button{min-height:52px}.calritratti{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#calcorpo .calritratti button{background:#fff;padding:6px 4px 8px;font-size:14px}.calritratti canvas{aspect-ratio:1;max-width:92px;margin:auto;pointer-events:none}.calritratti small{display:block;font-size:12px;min-height:15px;color:#6b3fa0}
+#calcorpo button.giusto{background:#bfe6b4;opacity:1}.tavolozza{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}#calcorpo .tavolozza button{height:44px;border:3px solid #ecd5b4;padding:0}#calcorpo .tavolozza button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px #fff}
 #places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#places button{font-size:clamp(12px,3.4vw,14px);letter-spacing:-.01em;padding:0;background:var(--card);border-radius:22px;box-shadow:none}#places button[aria-pressed=true]{background:var(--ink);color:#fff}
 #quest{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px 10px 16px;font-size:14px;line-height:1.25}
 #quest strong{font-size:16px}#quest i{height:8px;border-radius:4px;background:#ecd5b4;overflow:hidden;grid-column:1/-1}#quest b{display:block;height:100%;background:#5a3a8c}#quest button{grid-row:1/3;grid-column:2;padding:0 14px;font-size:14px;box-shadow:none}
@@ -134,15 +139,17 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 <dialog id="shop" aria-labelledby="st"><div class="testa"><h2 id="st">Negozio</h2><button id="sx">Chiudi</button></div><p><strong id="sm"></strong> Si guadagnano con le missioni e i giochi delle feste. Non si paga mai con soldi veri.</p><div id="items"></div></dialog>
 <dialog id="pers" aria-labelledby="pt"><div class="testa"><h2 id="pt">Personaggi</h2><button id="px">Chiudi</button></div><p>Chi è a riposo non cresce, ma ha fame e sonno come gli altri: vai a trovarlo spesso. Chi cancelli non si può recuperare.</p><div id="lista"></div></dialog>
 <dialog id="anuova" aria-labelledby="ant"><h2 id="ant">Nuova partita</h2><p>Su questo dispositivo comincia una partita nuova, con un codice tutto suo. Sugli altri dispositivi non cambia niente.</p><p>La partita di adesso resta salvata online. Per ritrovarla ti serve questo codice, quindi copialo prima di continuare:</p><p><code id="anc"></code></p><p id="ane" role="status"></p><div class="due"><button id="anx">Copia il codice</button><button id="ans">Comincia una nuova partita</button><button id="ann">Annulla</button></div></dialog>
+<dialog id="calmi" aria-labelledby="calt"><div class="testa"><h2 id="calt">Giochi tranquilli</h2><button id="calx">Chiudi</button></div><div id="calcorpo"></div></dialog>
 <dialog id="nuovo" aria-labelledby="nut"><h2 id="nut">Nuovo personaggio</h2><p id="nup"></p><div class="due"><button id="nusi"></button><button id="nuno"></button></div></dialog>
-<script src="compat.js?v=26"></script>
-<script src="regole.js?v=26"></script>
-<script src="config.js?v=26"></script>
-<script src="supabase.js?v=26"></script>
-<script src="rete.js?v=26"></script>
-<script src="prova.js?v=26"></script>
-<script src="suoni.js?v=26"></script>
-<script src="disegni.js?v=26"></script>
+<script src="compat.js?v=27"></script>
+<script src="regole.js?v=27"></script>
+<script src="config.js?v=27"></script>
+<script src="supabase.js?v=27"></script>
+<script src="rete.js?v=27"></script>
+<script src="prova.js?v=27"></script>
+<script src="suoni.js?v=27"></script>
+<script src="disegni.js?v=27"></script>
+<script src="passatempi.js?v=27"></script>
 <script>
 // Dentro una funzione, non in un semplice blocco { }: Safari 16 lì non fa vedere le variabili alle funzioni
 (()=>{
@@ -510,7 +517,7 @@ for(const k in ICON)$('a-'+k).onclick=()=>{
     const ok=R.act(s,k)[2];if(!ok){act(k);return}
     mode=k=='cura'?{k:'germi',a:k,g:Array.from({length:8},(_,i)=>({a:i*.8,r:20+i%3*12,v:(i%2?1:-1)*(.5+i%3*.25),c:['#9468d8','#4fb573','#f2703d'][i%3]}))}:{k:'bagno',a:k,p:0,x:92,y:50,foam:[]};
     msgEnd=0;ui();return}
-  if(k=='gioca'){if(act('puoGiocare')){if(feste().length||place()=='vacanza')pick2=true;else newGame()}ui();return}
+  if(k=='gioca'){if(stanco()||act('puoGiocare')){pick2=true;if(stanco())say(`${s.nome} è stanco: scegli un gioco tranquillo.`)}ui();return}
   act(k);
 };
 // Festa in corso: dal mese prima. In prova si può scegliere.
@@ -568,16 +575,26 @@ function spunta(){
   for(const o of[...g.st].sort((a,b)=>a.oy-b.oy)){const a=n-o.b;if(vola&&!calm){o.x=o.ox+Math.sin(a/260)*6;o.y=o.oy-a/170}else if(!vola)o.y=o.oy+4-(calm?4:Math.min(1,a/140,(1700-a)/140)*6);D.trovato(id,o)}
   D.bar((g.end-n)/g.dur);if(n>g.end)arrivo();
 }
+// Da stanco può fare solo i giochi tranquilli
+const stanco=()=>s.energia<12&&!s.dorme&&!s.malato;
 function gamesUi(){
-  const f=feste(),va=place()=='vacanza',key=place()+f.map(x=>x.id)+(va?scene().st:'');if(gamesUi.key===key)return;gamesUi.key=key;
+  const f=feste(),va=place()=='vacanza',key=place()+f.map(x=>x.id)+(va?scene().st:'')+stanco();if(gamesUi.key===key)return;gamesUi.key=key;
   if(va){
-    const V=viaggi();$('games').innerHTML=V.map((x,i)=>`<button id="g-v${i}">${x.titolo}</button>`).join('')+'<button id="g-no">Indietro</button>';
-    V.forEach((x,i)=>$('g-v'+i).onclick=()=>parti(x));$('g-no').onclick=()=>{pick2=false;ui()};return}
-  $('games').innerHTML='<button id="g-luogo">'+R.LUOGHI[place()].titolo+'</button>'+f.map(x=>`<button id="g-${x.id}">${x.gioco}</button>`).join('')+natalizi().map(x=>`<button id="g-babbo">${x.titolo}</button>`).join('')+'<button id="g-no">Indietro</button>';
+    const V=viaggi();$('games').innerHTML=V.map((x,i)=>`<button id="g-v${i}">${x.titolo}</button>`).join('')+TRANQUILLI+'<button id="g-no">Indietro</button>';
+    V.forEach((x,i)=>$('g-v'+i).onclick=()=>parti(x));$('g-no').onclick=()=>{pick2=false;ui()};tranquilliUi();return}
+  $('games').innerHTML='<button id="g-luogo">'+R.LUOGHI[place()].titolo+'</button>'+f.map(x=>`<button id="g-${x.id}">${x.gioco}</button>`).join('')+natalizi().map(x=>`<button id="g-babbo">${x.titolo}</button>`).join('')+TRANQUILLI+'<button id="g-no">Indietro</button>';
   if($('g-babbo'))$('g-babbo').onclick=()=>parti(natalizi()[0]);
   $('g-luogo').onclick=()=>newGame();
   f.forEach(x=>{$('g-'+x.id).onclick=()=>newGame(x)});
-  $('g-no').onclick=()=>{pick2=false;ui()};
+  $('g-no').onclick=()=>{pick2=false;ui()};tranquilliUi();
+}
+// Puzzle, indovinelli e disegni stanno in passatempi.js
+const calmi=Passatempi.avvia({R,D,stato:()=>s,scena:()=>scene(),feste:()=>feste(),suona:k=>Suoni.suona(k),ripristina:()=>D.usa(c,calm),
+  premia(gioco,monete){const prima=s.monete;act('tranquillo',{gioco,monete});return`+${s.monete-prima} monete.`}});
+const TRANQUILLI=calmi.giochi.map(x=>`<button id="g-${x.id}" class="calmo">${x.titolo}</button>`).join('');
+function tranquilliUi(){
+  calmi.giochi.forEach(x=>$('g-'+x.id).onclick=()=>{pick2=false;ui();calmi.apri(x.id)});
+  if(stanco())$('games').querySelectorAll('button:not(.calmo):not(#g-no)').forEach(b=>b.disabled=true);
 }
 const HELP={natale:'Prendi i regali, evita il carbone',valentino:'Prendi i cuori, evita quelli spezzati',carnevale:'Prendi le maschere, evita i gavettoni',ferragosto:'Prendi i gelati, evita i ricci',pasqua:'Tocca le uova, non i pulcini',halloween:'Tocca i fantasmi, non le zucche'};
 const gameText=()=>game.ins?insiemeText():game.v?viaggioText(game.v):game.t?`Punti: ${game.score}. ${HELP[game.t.id]}.`:{stelle:`Stelle: ${game.score}. Scorri il dito qui sotto.`,coppie:`Coppie: ${game.score} di 6. Gira due carte uguali.`,palla:`Tocchi: ${game.score}. Tocca la palla prima che cada.`,corsa:`Punti: ${game.score}. Tocca per saltare i granchi.`}[game.kind];
