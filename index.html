@@ -133,13 +133,13 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 <dialog id="shop" aria-labelledby="st"><div class="testa"><h2 id="st">Negozio</h2><button id="sx">Chiudi</button></div><p><strong id="sm"></strong> Si guadagnano con le missioni e i giochi delle feste. Non si paga mai con soldi veri.</p><div id="items"></div></dialog>
 <dialog id="pers" aria-labelledby="pt"><div class="testa"><h2 id="pt">Personaggi</h2><button id="px">Chiudi</button></div><p>Chi è a riposo ti aspetta: non cresce e non gli viene fame. Chi cancelli non si può recuperare.</p><div id="lista"></div></dialog>
 <dialog id="nuovo" aria-labelledby="nut"><h2 id="nut">Nuovo personaggio</h2><p id="nup"></p><div class="due"><button id="nusi"></button><button id="nuno"></button></div></dialog>
-<script src="regole.js?v=17"></script>
-<script src="config.js?v=17"></script>
+<script src="regole.js?v=18"></script>
+<script src="config.js?v=18"></script>
 <script src="supabase.js"></script>
-<script src="rete.js?v=17"></script>
-<script src="prova.js?v=17"></script>
-<script src="suoni.js?v=17"></script>
-<script src="disegni.js?v=17"></script>
+<script src="rete.js?v=18"></script>
+<script src="prova.js?v=18"></script>
+<script src="suoni.js?v=18"></script>
+<script src="disegni.js?v=18"></script>
 <script>
 {
 const R=window.Regole,$=i=>document.getElementById(i),KEY='cucciolo-v1';
@@ -154,7 +154,7 @@ const ICON={
  cura:'<path fill="#fff" d="M11 3h10v8h8v10h-8v8H11v-8H3V11h8z"/><path fill="#e0363b" stroke="none" d="M14 8h4v6h6v4h-6v6h-4v-6H8v-4h6z"/>'};
 const LAB={mangia:'Mangia',gioca:'Gioca',pulisci:'Pulisci',dormi:'Dormi',cura:'Cura'};
 $('acts').innerHTML=Object.keys(ICON).map(k=>`<button id="a-${k}"><svg viewBox="0 0 32 32" stroke="#4a1d22" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ICON[k]}</svg><span>${LAB[k]}</span></button>`).join('');
-const NL={fame:'Sazietà',gioia:'Gioia',energia:'Energia',pulizia:'Pulizia',salute:'Salute',linea:'Linea'};
+const NL={fame:'Sazietà',gioia:'Gioia',energia:'Energia',pulizia:'Pulizia',salute:'Salute',linea:'Forma'};
 $('places').innerHTML=Object.entries(R.LUOGHI).map(([k,l])=>`<button data-l="${k}">${l.nome}</button>`).join('')+'<button id="piazza">Piazza</button>';
 $('needs').innerHTML=Object.keys(NL).map(k=>`<div id="n-${k}"><span>${NL[k]}</span><span></span><i><b></b></i></div>`).join('');
 
@@ -172,7 +172,7 @@ function load(d){
   if(!d)try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
   if(d&&d.s&&d.s.v===1){had=true;stamp=d.t;const m=(Date.now()-d.t)/6e4;s=R.advance(R.aggiorna(d.s),m);if(m>30&&s.fase!='uovo')say('Bentornato! '+R.hint(s),5000)}
 }
-const STAGE={neonato:'neonato',bambino:'bambino',ragazzo:'ragazzo',fiore:'adulto radioso',cactus:'adulto ribelle'};
+const STAGE={neonato:'neonato',bambino:'bambino',ragazzo:'ragazzo',fiore:'adulto radioso',cactus:'adulto vivace'};
 const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 function ui(){
   const egg=s.fase=='uovo';
@@ -205,7 +205,7 @@ function medals(){
   const key=s.badge.join()+s.album.join();if(medals.key===key)return;medals.key=key;
   put($('mh'),`Badge: ${s.badge.length} di ${R.BADGE.length}`);
   put($('ah'),`Album: ${s.album.length} di ${Object.keys(R.SPECIE).length*2}`);$('album').innerHTML='';
-  for(const k in R.SPECIE)for(const f of['fiore','cactus']){const on=s.album.includes(k+'-'+f),d=document.createElement('div'),v=document.createElement('canvas');d.className=on?'':'no';d.append(v,on?`${R.SPECIE[k]} ${f=='fiore'?'radioso':'ribelle'}`:R.SPECIALI[k]?'Solo a '+R.FESTE.find(x=>x.id==R.SPECIALI[k]).nome:'Da crescere');$('album').append(d);D.still(v,{specie:k,fase:f})}
+  for(const k in R.SPECIE)for(const f of['fiore','cactus']){const on=s.album.includes(k+'-'+f),d=document.createElement('div'),v=document.createElement('canvas');d.className=on?'':'no';d.append(v,on?`${R.SPECIE[k]} ${f=='fiore'?'radioso':'vivace'}`:R.SPECIALI[k]?'Solo a '+R.FESTE.find(x=>x.id==R.SPECIALI[k]).nome:'Da crescere');$('album').append(d);D.still(v,{specie:k,fase:f})}
   document.querySelector('#medals ul').innerHTML=R.BADGE.map((b,i)=>{const f=['#f4573f','#2f9e6e','#5a3a8c'][i%3];return`<li class="${s.badge.includes(b.id)?'on':''}"><svg viewBox="0 0 36 36" stroke="#4a1d22" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path fill="${f}" d="M9 2h7l4 12h-8zM27 2h-7l-4 12h8z"/><circle cx="18" cy="22" r="11" fill="#ffd23f"/><path fill="#fff6c9" stroke-width="1.6" d="M18 15.500l2 4.200 4.600.500-3.400 3.100.900 4.500-4.100-2.300-4.100 2.300.900-4.500-3.400-3.100 4.600-.500z"/></svg><strong>${b.nome}</strong><span>${s.badge.includes(b.id)?'Ottenuto':b.come}</span></li>`}).join('');
 }
 // Ogni azione riuscita ha il suo suono
@@ -631,7 +631,7 @@ function persUi(){
   if(!s.album.length)testo('p','Ancora nessuno: ci entrano i personaggi diventati adulti.');
   for(const f of s.album){
     const[k,e]=f.split('-'),qui=vivi.includes(f);if(!R.SPECIE[k])continue;
-    riga({specie:k,fase:e},`${R.SPECIE[k]} ${e=='fiore'?'radioso':'ribelle'}`,qui?'È tra i tuoi cuccioli.':'',qui?null:()=>{act('dimentica',f);save(true);persUi()});
+    riga({specie:k,fase:e},`${R.SPECIE[k]} ${e=='fiore'?'radioso':'vivace'}`,qui?'È tra i tuoi cuccioli.':'',qui?null:()=>{act('dimentica',f);save(true);persUi()});
   }
 }
 const apriPers=()=>{persUi();$('pers').showModal();$('pers').scrollTop=0};

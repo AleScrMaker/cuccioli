@@ -409,14 +409,14 @@
     }
     if (s.dorme) return [s, `Shh, ${n} sta dormendo.`, false];
     if (what === 'mangia') {
-      if (s.peso >= 100) return [s, `${n} è pienissimo: ora fallo giocare.`, false];
+      if (s.peso >= 100) return [s, `${n} è sazio: è il momento di giocare!`, false];
       const troppo = s.fame >= SAZIO;
       if (troppo) s.peso = clamp(s.peso + (INGRASSA[value] || INGRASSA.pappa));
       const c = CIBI[value] || CIBI.pappa, ama = PREFERITO[s.specie] === value;
       for (const k of ['fame', 'gioia', 'salute', 'pulizia']) s[k] = clamp(s[k] + c[k]);
       if (ama) s.gioia = clamp(s.gioia + 10);
       segna('mangia'); if (CIBI[value]) segna('cibo_' + value);
-      if (troppo) return [s, `${n} non aveva fame: così ingrassa.`, true];
+      if (troppo) return [s, `${n} era già sazio: ora ha voglia di muoversi!`, true];
       return [s, ama ? 'Gnam! È il suo piatto preferito.' : 'Gnam!', true];
     }
     if (what === 'coccola') {
@@ -482,7 +482,7 @@
     if (s.energia < 25) return `${n} ha sonno.`;
     if (s.bisogni || s.pulizia < 25) return 'C’è da pulire.';
     if (s.gioia < 40) return `${n} si annoia.`;
-    if (s.peso >= 40) return `${n} è ingrassato: fallo giocare per dimagrire.`;
+    if (s.peso >= 40) return `${n} ha voglia di muoversi: giocate un po’ insieme!`;
     return `${n} sta bene.`;
   }
 
