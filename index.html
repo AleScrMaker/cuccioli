@@ -135,14 +135,14 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 <dialog id="pers" aria-labelledby="pt"><div class="testa"><h2 id="pt">Personaggi</h2><button id="px">Chiudi</button></div><p>Chi è a riposo non cresce, ma ha fame e sonno come gli altri: vai a trovarlo spesso. Chi cancelli non si può recuperare.</p><div id="lista"></div></dialog>
 <dialog id="anuova" aria-labelledby="ant"><h2 id="ant">Nuova partita</h2><p>Su questo dispositivo comincia una partita nuova, con un codice tutto suo. Sugli altri dispositivi non cambia niente.</p><p>La partita di adesso resta salvata online. Per ritrovarla ti serve questo codice, quindi copialo prima di continuare:</p><p><code id="anc"></code></p><p id="ane" role="status"></p><div class="due"><button id="anx">Copia il codice</button><button id="ans">Comincia una nuova partita</button><button id="ann">Annulla</button></div></dialog>
 <dialog id="nuovo" aria-labelledby="nut"><h2 id="nut">Nuovo personaggio</h2><p id="nup"></p><div class="due"><button id="nusi"></button><button id="nuno"></button></div></dialog>
-<script src="compat.js?v=25"></script>
-<script src="regole.js?v=25"></script>
-<script src="config.js?v=25"></script>
-<script src="supabase.js?v=25"></script>
-<script src="rete.js?v=25"></script>
-<script src="prova.js?v=25"></script>
-<script src="suoni.js?v=25"></script>
-<script src="disegni.js?v=25"></script>
+<script src="compat.js?v=26"></script>
+<script src="regole.js?v=26"></script>
+<script src="config.js?v=26"></script>
+<script src="supabase.js?v=26"></script>
+<script src="rete.js?v=26"></script>
+<script src="prova.js?v=26"></script>
+<script src="suoni.js?v=26"></script>
+<script src="disegni.js?v=26"></script>
 <script>
 // Dentro una funzione, non in un semplice blocco { }: Safari 16 lì non fa vedere le variabili alle funzioni
 (()=>{
@@ -239,9 +239,12 @@ function others(){
   return out;
 }
 const nearest=()=>square?others().sort((a,b)=>Math.abs(a.x-square.x)-Math.abs(b.x-square.x))[0]:null;
+const CADUTA='Non riesco a collegarmi alla piazza. Controlla internet: riprovo da solo.';
 function squareText(){
   if(!room)return'La piazza non è ancora collegata.';
+  if(room.caduta())return CADUTA;
   const o=others();
+  if(!room.collegata()&&!o.length)return'Mi collego alla piazza…';
   if(sfida&&sfida.stato=='invito')return`${R.INSIEME[sfida.gioco].nome}: aspetto chi vuole giocare.`;
   if(sfida&&sfida.stato=='attesa')return'Aspetto che finiscano gli altri…';
   return o.length?`In piazza: ${o.map(p=>p.nome).join(', ')}.`:'Non c’è ancora nessuno: invita gli amici.';
@@ -270,10 +273,10 @@ function invita(id){
 function amiciUi(){
   const l=amici(),qui=s.nome&&s.fase!='uovo',n=Date.now(),att=a=>n-(invitati.get(a.id)||0)<15000,no=!!game||!!mode||s.dorme;
   $('amici').hidden=!qui;if(!qui)return;
-  const key=JSON.stringify([!!room,no,l.map(a=>[a,att(a)])]);if(amiciUi.key===key)return;amiciUi.key=key;
+  const key=JSON.stringify([room?room.caduta()?1:2:0,no,l.map(a=>[a,att(a)])]);if(amiciUi.key===key)return;amiciUi.key=key;
   put($('amt'),l.length?`Amici online: ${l.length}`:'Amici online');
   $('tutti').hidden=!l.some(a=>a.dove!='piazza');$('tutti').disabled=no||!l.some(a=>a.dove!='piazza'&&!att(a));
-  put($('amv'),!room?'La piazza non è ancora collegata: qui compariranno gli amici con il gioco aperto.':l.length?'':'Nessuno per ora. Manda il link: chi apre il gioco compare qui.');$('amv').hidden=!!l.length;
+  put($('amv'),!room?'La piazza non è ancora collegata: qui compariranno gli amici con il gioco aperto.':room.caduta()?CADUTA:l.length?'':'Nessuno per ora. Manda il link: chi apre il gioco compare qui.');$('amv').hidden=!!l.length;
   $('aml').innerHTML='';
   for(const a of l){
     const d=document.createElement('div'),v=document.createElement('canvas'),x=document.createElement('span'),b=document.createElement('strong');
@@ -479,7 +482,9 @@ $('places').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(square){sq
 $('piazza').onclick=()=>{
   if(square){square=null;sfida=null}
   else if(s.dorme){say(`Shh, ${s.nome} sta dormendo.`);return}
-  else{const x=20+Math.random()*88;square={x,to:x,g:null,at:0};msgEnd=0}
+  else{
+    // Si entra nel punto più libero, così nessuno copre gli altri
+    const l=others().map(p=>p.x),largo=x=>Math.min(200,...l.map(y=>Math.abs(x-y))),x=[0,0,0,0,0,0].map(()=>20+Math.random()*88).reduce((a,b)=>largo(b)>largo(a)?b:a);square={x,to:x,g:null,at:0};msgEnd=0}
   tell();ui();
 };
 $('p-saluta').onclick=()=>{if(act('saluta'))gesture('saluto')};

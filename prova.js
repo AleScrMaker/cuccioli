@@ -31,6 +31,8 @@
     setInterval(() => { const a = caso(amici); if (a.p) { a.p.x = 16 + Math.random() * 96; if (Math.random() < .35) di(a, { k: 'frase', f: caso(['ciao', 'carino', 'giochiamo', 'evviva']) }); avvisa(); } }, 4000);
     return {
       io: 'io',
+      collegata: () => true,
+      caduta: () => false,
       peers: () => [{ peer: 'io', sameTab: true, kind: 'viewer', presence: io }, ...amici.map(a => ({ peer: a.id, sameTab: false, kind: 'viewer', presence: { o: a.o, p: a.p } }))],
       onPeers: f => { presenze.push(f); poi(avvisa, 50); },
       onMessaggio: f => messaggi.push(f),
