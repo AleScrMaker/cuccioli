@@ -5,6 +5,8 @@
   if (!Object.hasOwn) Object.hasOwn = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
   if (!Object.fromEntries) Object.fromEntries = function (l) { var o = {}; Array.from(l).forEach(function (p) { o[p[0]] = p[1]; }); return o; };
 
+  if (!Array.prototype.flatMap) Array.prototype.flatMap = function (f) { return Array.prototype.concat.apply([], this.map(f)); };
+
   var P = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype;
   if (P && !P.roundRect) P.roundRect = function (x, y, w, h, r) {
     r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
