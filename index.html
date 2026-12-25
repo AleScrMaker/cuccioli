@@ -142,7 +142,8 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 <script src="suoni.js?v=19"></script>
 <script src="disegni.js?v=19"></script>
 <script>
-{
+// Dentro una funzione, non in un semplice blocco { }: Safari 16 lì non fa vedere le variabili alle funzioni
+(()=>{
 const R=window.Regole,$=i=>document.getElementById(i),KEY='cucciolo-v1';
 const D=window.Disegni,cv=$('cv'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let s=R.create(),fast=false,game=null,fx=[],mode=null,menu=false,pick2=false,square=null,room=null,save2=null,had=false,last=Date.now(),msg='',msgEnd=0,eat=0,saved=0;
@@ -836,5 +837,5 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch((
 const start=d=>{fit();load(d&&d.s?d:null);last=Date.now();medals();ui();requestAnimationFrame(frame);setInterval(tick,250);online()};
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 start();
-}
+})();
 </script></body></html>
