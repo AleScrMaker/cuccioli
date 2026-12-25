@@ -211,7 +211,7 @@
     return { v: 1, nome: '', specie: 'gatto', colore: '', peso: 0, luogo: 'prato', fase: 'uovo', crepe: 0, eta: 0, crescita: 0, cresciOggi: 0, giorno: '', fame: 70, gioia: 70, energia: 85,
       pulizia: 90, salute: 100, dorme: false, bisogni: 0, prossimo: 4 * H, cura: 70, stelle: 0, record: 0, conta: {}, badge: [], album: [],
       monete: 0, armadio: [], indosso: {}, missione: null, prossimaMissione: 0, ultima: '',
-      neve: 0, pupazzo: { sett: '', id: '', n: 0, premio: false }, riposo: [] };
+      neve: 0, pupazzo: { sett: '', id: '', n: 0, premio: false }, riposo: [], riposoVivo: true };
   }
 
   const adulto = s => s.fase === 'fiore' || s.fase === 'cactus';
@@ -249,7 +249,7 @@
     if (!libera(n.specie, feste)) n.specie = create().specie;
     return n;
   }
-  // Più cuccioli: uno è in gioco, gli altri sono in "riposo", fermi com'erano. Qui i dati che sono di ciascuno
+  // Più cuccioli: uno è in gioco, gli altri sono in "riposo": non crescono, ma fame, energia e pulizia cambiano per tutti. Qui i dati che sono di ciascuno
   const MAX_CUCCIOLI = 6;
   const SUOI = ['nome', 'specie', 'colore', 'peso', 'fase', 'crepe', 'eta', 'crescita', 'cresciOggi', 'giorno', 'fame', 'gioia', 'energia', 'pulizia', 'salute', 'dorme', 'bisogni', 'prossimo', 'cura'];
   const suoi = s => SUOI.reduce((n, k) => ({ ...n, [k]: s[k] }), {});
@@ -291,10 +291,16 @@
 
   // Fa passare i minuti indicati. Un'assenza conta al massimo tre giorni.
   function advance(state, minutes) {
-    const s = { ...state };
-    if (s.fase === 'uovo') return s;
-    let left = Math.max(0, Math.min(minutes, 72 * H));
-    while (left > 0) { const m = Math.min(5, left); step(s, m); left -= m; }
+    const passa = c => {
+      const s = { ...c };
+      if (s.fase === 'uovo') return s;
+      let left = Math.max(0, Math.min(minutes, 72 * H));
+      while (left > 0) { const m = Math.min(5, left); step(s, m); left -= m; }
+      return s;
+    };
+    const s = passa(state);
+    // Prima chi era a riposo restava fermo: a quei cuccioli il tempo già passato non si conta
+    if (s.riposoVivo) s.riposo = s.riposo.map(passa); else s.riposoVivo = true;
     return s;
   }
 
@@ -312,7 +318,7 @@
   }
   // I salvataggi di prima crescevano a ore: si tiene l'età raggiunta e la parte già fatta
   function aggiorna(vecchio) {
-    const s = { ...create(), ...vecchio };
+    const s = { ...create(), ...vecchio, riposoVivo: vecchio.riposoVivo === true };
     s.riposo = (Array.isArray(s.riposo) ? s.riposo : []).map(c => ({ ...suoi(create()), ...c }));
     if (vecchio.crescita === undefined && Object.hasOwn(ETA, s.fase)) {
       const giorni = { neonato: 0, bambino: 1, ragazzo: 2 }[s.fase], a = ETA[{ neonato: 'bambino', bambino: 'ragazzo', ragazzo: 'adulto' }[s.fase]];
@@ -473,6 +479,8 @@
     return s.gioia > 65 ? 'felice' : 'sereno';
   }
 
+  // Vero se il cucciolo ha bisogno di qualcosa
+  const bisogno = s => s.fase !== 'uovo' && !s.dorme && (s.salute < 40 || s.fame < 25 || s.energia < 25 || s.bisogni > 0 || s.pulizia < 25 || s.gioia < 40);
   function hint(s) {
     const n = s.nome || 'Il cucciolo';
     if (s.fase === 'uovo') return s.crepe ? 'Continua a toccare l’uovo.' : 'Scegli chi crescere, poi tocca l’uovo.';
@@ -486,6 +494,6 @@
     return `${n} sta bene.`;
   }
 
-  const api = { create, restart, nuovo, scambia, elimina, posto, MAX_CUCCIOLI, cresci, progresso, aggiorna, AL_GIORNO, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, FRASI, AUGURI, INSIEME, OPERE, PUPAZZO, lunedi, unisci, classifica, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, NEEDS };
+  const api = { create, restart, nuovo, scambia, elimina, posto, MAX_CUCCIOLI, cresci, progresso, aggiorna, AL_GIORNO, season, daypart, surpriseWeather, CLIMA, SPECIE, SPECIALI, FRASI, AUGURI, INSIEME, OPERE, PUPAZZO, lunedi, unisci, classifica, libera, scade, VACANZE, COLORI, CIBI, LUOGHI, ACCESSORI, FESTE, MISSIONI, holidays, easter, carnival, quest, questDone, skipQuest, advance, act, award, BADGE, mood, hint, bisogno, NEEDS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Regole = api;
 })(typeof self !== 'undefined' ? self : this);

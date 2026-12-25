@@ -17,7 +17,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.4 Nunito,sys
 main{height:100vh;height:100dvh;max-width:1040px;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr)}
 #stage{display:grid;gap:10px;padding:10px 16px 12px;position:relative;z-index:1;box-shadow:0 10px 14px -12px var(--deep)}
 #menu{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 16px 28px;display:grid;gap:16px;align-content:start}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff}header div{min-width:0}header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header h1.lungo{font-size:22px;line-height:1.3}header nav{display:flex;flex:none;gap:8px}header nav button{padding:0 12px;font-size:14px}header nav button[hidden]{display:none}@media(max-width:345px){header nav button{padding:0 9px;font-size:12.5px}#age{font-size:14px}}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff}header div{min-width:0}header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header h1.lungo{font-size:22px;line-height:1.3}header nav{display:flex;flex:none;gap:8px}header nav button{padding:0 12px;font-size:14px}header nav button[hidden]{display:none}#bcambia{position:relative}#bcambia.vuole::after{content:"";position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:#c4232b;border:3px solid #fff}@media(max-width:345px){header nav button{padding:0 9px;font-size:12.5px}#age{font-size:14px}}
 h1{margin:0;font:800 34px/1.05 "Baloo 2",system-ui,sans-serif;overflow-wrap:anywhere}
 #age{display:block;white-space:nowrap;font-size:15px;line-height:1.2}
 #screen{position:relative;align-self:start;width:100%;max-width:max(200px,48vh);max-width:max(200px,48dvh);justify-self:center;border-radius:26px;background:var(--ink);padding:10px;box-shadow:0 8px 0 var(--deep)}
@@ -131,16 +131,16 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 </div>
 </main>
 <dialog id="shop" aria-labelledby="st"><div class="testa"><h2 id="st">Negozio</h2><button id="sx">Chiudi</button></div><p><strong id="sm"></strong> Si guadagnano con le missioni e i giochi delle feste. Non si paga mai con soldi veri.</p><div id="items"></div></dialog>
-<dialog id="pers" aria-labelledby="pt"><div class="testa"><h2 id="pt">Personaggi</h2><button id="px">Chiudi</button></div><p>Chi è a riposo ti aspetta: non cresce e non gli viene fame. Chi cancelli non si può recuperare.</p><div id="lista"></div></dialog>
+<dialog id="pers" aria-labelledby="pt"><div class="testa"><h2 id="pt">Personaggi</h2><button id="px">Chiudi</button></div><p>Chi è a riposo non cresce, ma ha fame e sonno come gli altri: vai a trovarlo spesso. Chi cancelli non si può recuperare.</p><div id="lista"></div></dialog>
 <dialog id="nuovo" aria-labelledby="nut"><h2 id="nut">Nuovo personaggio</h2><p id="nup"></p><div class="due"><button id="nusi"></button><button id="nuno"></button></div></dialog>
-<script src="compat.js?v=20"></script>
-<script src="regole.js?v=20"></script>
-<script src="config.js?v=20"></script>
-<script src="supabase.js?v=20"></script>
-<script src="rete.js?v=20"></script>
-<script src="prova.js?v=20"></script>
-<script src="suoni.js?v=20"></script>
-<script src="disegni.js?v=20"></script>
+<script src="compat.js?v=21"></script>
+<script src="regole.js?v=21"></script>
+<script src="config.js?v=21"></script>
+<script src="supabase.js?v=21"></script>
+<script src="rete.js?v=21"></script>
+<script src="prova.js?v=21"></script>
+<script src="suoni.js?v=21"></script>
+<script src="disegni.js?v=21"></script>
 <script>
 // Dentro una funzione, non in un semplice blocco { }: Safari 16 lì non fa vedere le variabili alle funzioni
 (()=>{
@@ -200,7 +200,7 @@ $('pz').hidden=!square||!!game;if(!square||game)pannello='';$('frasi').hidden=!p
   $('bshop').disabled=!!game||!!mode;put($('bshop'),`Negozio (${s.monete} monete)`);questUi();
   $('name').hidden=egg||!!s.nome;
   $('fast').setAttribute('aria-pressed',fast);
-  $('bpers').disabled=$('bcambia').disabled=$('bnuovo').disabled=$('bshop').disabled;$('bnuovo').hidden=egg||!s.nome;$('bcambia').hidden=!s.riposo.length||!egg&&!s.nome;put($('bnuovo'),s.riposo.length?'Nuovo':'Nuovo personaggio');$('title').className=(s.nome||'').length>7?'lungo':'';
+  $('bpers').disabled=$('bcambia').disabled=$('bnuovo').disabled=$('bshop').disabled;$('bnuovo').hidden=egg||!s.nome;$('bcambia').hidden=!s.riposo.length||!egg&&!s.nome;const vuole=s.riposo.some(R.bisogno);$('bcambia').className=vuole?'vuole':'';$('bcambia').setAttribute('aria-label',vuole?'Cambia: un cucciolo a riposo ha bisogno di te':'Cambia');put($('bnuovo'),s.riposo.length?'Nuovo':'Nuovo personaggio');$('title').className=(s.nome||'').length>7?'lungo':'';
   cv.setAttribute('aria-label',R.hint(s));
 }
 function medals(){
@@ -606,7 +606,7 @@ const vacanzieri=()=>feste().map(f=>f.id);
 // Nuovo personaggio: prima si dice che fine fa quello in gioco
 $('bnuovo').onclick=()=>{
   const c=R.posto(s);
-  $('nup').textContent=c?`${s.nome} va a riposo e ti aspetta: non cresce e non gli viene fame. Lo ritrovi quando vuoi con il bottone “Cambia”.`:`Hai già ${R.MAX_CUCCIOLI} cuccioli, il massimo. Per averne uno nuovo devi prima cancellarne uno.`;
+  $('nup').textContent=c?`${s.nome} va a riposo. Non cresce, ma continua ad avere fame, sonno e voglia di giocare: vai a trovarlo con il bottone “Cambia”.`:`Hai già ${R.MAX_CUCCIOLI} cuccioli, il massimo. Per averne uno nuovo devi prima cancellarne uno.`;
   $('nusi').textContent=c?'Scegli un nuovo uovo':'Vedi i tuoi cuccioli';
   $('nuno').textContent=`Resta con ${s.nome}`;$('nuovo').showModal();
 };
@@ -630,7 +630,7 @@ function persUi(){
   if(egg)testo('p',s.riposo.length?'C’è un uovo. Se scegli un altro cucciolo, l’uovo lo lasci.':'C’è un uovo: nessun personaggio da cancellare.');
   else riga({specie:s.specie,fase:s.fase,colore:s.colore,peso:s.peso},s.nome||'Senza nome',`${R.SPECIE[s.specie]}, ${STAGE[s.fase]}. Se lo cancelli ${s.riposo.length?`entra ${s.riposo[0].nome}`:'ricominci da un uovo'}.`,()=>{entra(R.elimina(s,undefined,vacanzieri()));$('pers').close()});
   if(s.riposo.length)testo('h3','A riposo');
-  s.riposo.forEach((c,i)=>riga({specie:c.specie,fase:c.fase,colore:c.colore,peso:c.peso},c.nome,`${R.SPECIE[c.specie]}, ${STAGE[c.fase]}`,()=>{s=R.elimina(s,i);agito=Date.now();save(true);ui();persUi()},()=>{entra(R.scambia(s,i));$('pers').close();say(`Bentornato, ${s.nome}!`)}));
+  s.riposo.forEach((c,i)=>riga({specie:c.specie,fase:c.fase,colore:c.colore,peso:c.peso},c.nome,`${R.SPECIE[c.specie]}, ${STAGE[c.fase]}. ${R.hint(c)}`,()=>{s=R.elimina(s,i);agito=Date.now();save(true);ui();persUi()},()=>{entra(R.scambia(s,i));$('pers').close();say(`Bentornato, ${s.nome}!`)}));
   testo('h3','Nell’album');
   if(!s.album.length)testo('p','Ancora nessuno: ci entrano i personaggi diventati adulti.');
   for(const f of s.album){
