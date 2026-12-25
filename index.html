@@ -48,7 +48,7 @@ footer button[aria-pressed=true]{background:var(--ink);color:#fff}
 #quest{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px 10px 16px;font-size:14px;line-height:1.25}
 #quest strong{font-size:16px}#quest i{height:8px;border-radius:4px;background:#ecd5b4;overflow:hidden;grid-column:1/-1}#quest b{display:block;height:100%;background:#5a3a8c}#quest button{grid-row:1/3;grid-column:2;padding:0 14px;font-size:14px;box-shadow:none}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:16px;width:min(560px,calc(100% - 24px));max-height:88%}dialog::backdrop{background:rgba(40,8,14,.7)}
-.testa{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}.testa h2{margin:0}.testa button{padding:0 16px}dialog p{margin:0 0 12px}dialog:not([open]){display:none}dialog.vecchio[open]{display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9;overflow:auto;box-shadow:0 0 0 100vmax rgba(40,8,14,.7)}.guasto{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;margin:0;padding:12px 16px;border-radius:14px;background:#fff;color:#4a1d22;border:3px solid #c4232b;font-size:14px;overflow-wrap:anywhere}.due{display:grid;gap:10px}#nuno{background:#fff}
+.testa{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}.testa h2{margin:0}.testa button{padding:0 16px}dialog p{margin:0 0 12px}dialog:not([open]){display:none}dialog.vecchio[open]{display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9;overflow:auto;box-shadow:0 0 0 100vmax rgba(40,8,14,.7)}.guasto{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;margin:0;padding:12px 16px;border-radius:14px;background:#fff;color:#4a1d22;border:3px solid #c4232b;font-size:14px;overflow-wrap:anywhere}.due{display:grid;gap:10px}#nuno,#ann{background:#fff}#anc{font-size:16px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}#altra{width:100%;margin-top:10px;background:var(--card)}
 #lista{display:grid;gap:8px}#lista h3{margin:8px 0 0;font-size:16px}#lista div{display:grid;grid-template-columns:56px 1fr auto;gap:4px 12px;align-items:center;background:#fff;border-radius:14px;padding:6px 10px 6px 6px;font-size:14px;line-height:1.25}
 #lista canvas{width:56px;height:56px;border-radius:10px;background:#a5e2ea}#lista strong{display:block;font-size:16px;overflow-wrap:anywhere}#lista button{min-width:104px;padding:0 12px;font-size:14px}.tasti{display:grid;gap:8px}#lista .tasti{grid-template-columns:auto;gap:8px;padding:0;background:none}#lista button.gioca{background:#7fd0a0}#lista button.si{background:#c4232b;color:#fff}
 #items{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
@@ -125,22 +125,23 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 <section id="extra">
 <button id="wx">Usa il meteo vero</button>
 <details id="cod"><summary>Continua su un altro telefono</summary><p>Questo codice è la chiave del tuo salvataggio: non mostrarlo ad altri.</p><p><code id="cc"></code> <button id="copy">Copia</button></p>
-<form id="cf"><input id="ci" autocomplete="off" autocapitalize="off" aria-label="Codice dell’altro telefono" placeholder="Codice dell’altro telefono"><button>Carica</button></form></details>
+<form id="cf"><input id="ci" autocomplete="off" autocapitalize="off" aria-label="Codice dell’altro telefono" placeholder="Codice dell’altro telefono"><button>Carica</button></form><button id="altra">Nuova partita con un altro codice</button></details>
 <small>Meteo: <a href="https://open-meteo.com/">Open-Meteo</a></small></section>
 <section id="medals"><h2 id="ah"></h2><div id="album"></div><h2 id="mh"></h2><ul></ul></section>
 </div>
 </main>
 <dialog id="shop" aria-labelledby="st"><div class="testa"><h2 id="st">Negozio</h2><button id="sx">Chiudi</button></div><p><strong id="sm"></strong> Si guadagnano con le missioni e i giochi delle feste. Non si paga mai con soldi veri.</p><div id="items"></div></dialog>
 <dialog id="pers" aria-labelledby="pt"><div class="testa"><h2 id="pt">Personaggi</h2><button id="px">Chiudi</button></div><p>Chi è a riposo non cresce, ma ha fame e sonno come gli altri: vai a trovarlo spesso. Chi cancelli non si può recuperare.</p><div id="lista"></div></dialog>
+<dialog id="anuova" aria-labelledby="ant"><h2 id="ant">Nuova partita</h2><p>Su questo dispositivo comincia una partita nuova, con un codice tutto suo. Sugli altri dispositivi non cambia niente.</p><p>La partita di adesso resta salvata online. Per ritrovarla ti serve questo codice, quindi copialo prima di continuare:</p><p><code id="anc"></code></p><p id="ane" role="status"></p><div class="due"><button id="anx">Copia il codice</button><button id="ans">Comincia una nuova partita</button><button id="ann">Annulla</button></div></dialog>
 <dialog id="nuovo" aria-labelledby="nut"><h2 id="nut">Nuovo personaggio</h2><p id="nup"></p><div class="due"><button id="nusi"></button><button id="nuno"></button></div></dialog>
-<script src="compat.js?v=21"></script>
-<script src="regole.js?v=21"></script>
-<script src="config.js?v=21"></script>
-<script src="supabase.js?v=21"></script>
-<script src="rete.js?v=21"></script>
-<script src="prova.js?v=21"></script>
-<script src="suoni.js?v=21"></script>
-<script src="disegni.js?v=21"></script>
+<script src="compat.js?v=22"></script>
+<script src="regole.js?v=22"></script>
+<script src="config.js?v=22"></script>
+<script src="supabase.js?v=22"></script>
+<script src="rete.js?v=22"></script>
+<script src="prova.js?v=22"></script>
+<script src="suoni.js?v=22"></script>
+<script src="disegni.js?v=22"></script>
 <script>
 // Dentro una funzione, non in un semplice blocco { }: Safari 16 lì non fa vedere le variabili alle funzioni
 (()=>{
@@ -163,6 +164,7 @@ $('needs').innerHTML=Object.keys(NL).map(k=>`<div id="n-${k}"><span>${NL[k]}</sp
 const say=(t,ms=2600)=>{if(t){msg=t;msgEnd=Date.now()+ms;ui()}};
 // stamp: ultimo salvataggio. agito: ultima cosa fatta da chi gioca; tra due telefoni vale il più recente,
 // così un telefono rimasto aperto o riaperto dopo giorni non copre i progressi fatti sull'altro.
+let salvaOra=null;
 let stamp=0,cloudAt=0,leaving=false,agito=0,mandato=0;
 function save(force){
   if(leaving)return;
@@ -814,7 +816,7 @@ function online(){
   let giro=0;
   const go=()=>{const io=++giro,da=Date.now(),prima=agito;save2=null;
     const prova=async()=>{try{await pull(da,prima);if(io!=giro)return;save2=write;had=true;save(true)}catch{if(io==giro)setTimeout(()=>{if(io==giro)prova()},15000)}};prova()};
-  go();
+  salvaOra=go;go();
   addEventListener('visibilitychange',()=>{if(!document.hidden)go()});
 }
 // Meteo reale: si chiede la posizione solo dopo un tocco, poi ci si ricorda della scelta
@@ -828,11 +830,30 @@ try{if(localStorage.getItem('cucciolo-meteo'))realWeather()}catch{}
 setInterval(()=>{let on;try{on=localStorage.getItem('cucciolo-meteo')}catch{}if(on&&!document.hidden)realWeather()},18e5);
 $('try').hidden=$('fast').hidden=!new URLSearchParams(location.search).has('prova');
 $('cod').hidden=!Rete.attiva;$('cc').textContent=Rete.codice();
-$('copy').onclick=()=>navigator.clipboard.writeText(Rete.codice()).then(()=>put($('copy'),'Copiato')).catch(()=>{});
+const copia=async b=>{
+  const c=Rete.codice();
+  try{await navigator.clipboard.writeText(c)}
+  catch{const i=document.createElement('textarea');i.value=c;b.after(i);i.select();const ok=document.execCommand('copy');i.remove();if(!ok)return}
+  put(b,'Copiato');
+};
+$('copy').onclick=()=>copia($('copy'));
+// Partita nuova su questo dispositivo: prima si mette al sicuro quella di adesso, che resta online col suo codice
+$('altra').onclick=()=>{put($('anc'),Rete.codice());put($('anx'),'Copia il codice');put($('ane'),'');$('anuova').showModal()};
+$('anx').onclick=()=>copia($('anx'));
+$('ann').onclick=()=>$('anuova').close();
+$('ans').onclick=async()=>{
+  $('ans').disabled=true;put($('ane'),'Un momento, salvo la partita di adesso…');
+  try{
+    if(!save2)throw 0;save2=null;
+    // Se nel frattempo si è giocato di più su un altro dispositivo, online c'è già la partita giusta
+    const d=await Rete.salvataggio.leggi();if(stamp&&(!d||(d.a||d.t)<agito))await Rete.salvataggio.scrivi({s,t:Date.now(),a:agito});
+    leaving=true;Rete.nuovoCodice();localStorage.removeItem(KEY);location.reload();
+  }catch{leaving=false;if(salvaOra)salvaOra();$('ans').disabled=false;put($('ane'),'Non riesco a salvare la partita di adesso. Controlla la connessione e riprova tra poco.')}
+};
 $('cf').onsubmit=async e=>{e.preventDefault();$('ci').blur();const c=$('ci').value.trim().toLowerCase();
   if(!Rete.valido(c)){say('Il codice ha 20 lettere e numeri.');return}
   try{const d=await Rete.salvataggio.leggi(c);if(!d){say('Codice non trovato.');return}
-    save2=null;Rete.usaCodice(c);localStorage.setItem(KEY,JSON.stringify(d));stamp=0;leaving=true;location.reload()}catch{say('Non riesco a collegarmi, riprova.')}};
+    save2=null;leaving=true;Rete.usaCodice(c);localStorage.setItem(KEY,JSON.stringify(d));location.reload()}catch{leaving=false;say('Non riesco a collegarmi, riprova.')}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const start=d=>{fit();load(d&&d.s?d:null);last=Date.now();medals();ui();requestAnimationFrame(frame);setInterval(tick,250);online()};
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});

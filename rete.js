@@ -71,6 +71,9 @@
   window.Rete = {
     attiva, salvataggio, pupazzo, piazza, meteo, meteoDaCodice, valido,
     codice: () => codice,
-    usaCodice(c) { codice = c; try { localStorage.setItem(KEY, c); } catch {} }
+    // Il codice nuovo vale dalla prossima apertura: chi li chiama ricarica subito la pagina. Così un salvataggio
+    // ancora in viaggio resta sotto il codice di prima e non finisce in quello nuovo.
+    usaCodice(c) { localStorage.setItem(KEY, c); },
+    nuovoCodice() { localStorage.setItem(KEY, casuale(20)); }
   };
 })();
