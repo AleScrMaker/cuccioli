@@ -16,7 +16,7 @@
     }
     if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {});
   }
-  for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, sblocca, true);
+  for (const e of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(e, sblocca, true);
   addEventListener('visibilitychange', () => { if (ac && document.hidden) ac.suspend().catch(() => {}); });
 
   // Attacco e coda morbidi, così non si sentono scatti

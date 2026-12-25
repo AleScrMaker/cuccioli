@@ -470,7 +470,7 @@
   function weather(sc, luogo, sp) {
     if (luogo !== 'casa' || aperta(sp)) return fall(sc);
     clip(ROOM[sp].win, () => { c.translate(20, 20); c.scale(.62, .62); if (sp === 'germoglio') { c.setTransform(c.canvas.width / 320, 0, 0, c.canvas.width / 320, 0, 0); } fall(sc); });
-    const w = ROOM[sp].win; if (sp !== 'germoglio' && sp !== 'drago') { const m = { unicorno: 'M82 32V116M42 76H122', fantasmino: 'M82 42V118M44 80H120', yeti: '', topo: '', coniglio: '', renna: 'M80 34V116M40 76H120' }[sp] ?? 'M82 40V116M40 78H124'; if (m) { L(m, K, 7); if (sp !== 'fantasmino') L(m, '#ffffff', 3); } }
+    const w = ROOM[sp].win; if (sp !== 'germoglio' && sp !== 'drago') { const m = { unicorno: 'M82 32V116M42 76H122', fantasmino: 'M82 42V118M44 80H120', yeti: '', topo: '', coniglio: '', renna: 'M80 34V116M40 76H120' }[sp] || 'M82 40V116M40 78H124'; if (m) { L(m, K, 7); if (sp !== 'fantasmino') L(m, '#ffffff', 3); } }
   }
   function fall({ st, me }) {
     const t = calm ? 4000 : Date.now();

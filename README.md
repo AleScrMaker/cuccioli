@@ -16,8 +16,9 @@ Quando cambi un file `.js`, aumenta il numero `?v=` in `index.html`: così i tel
 - `index.html`: schermate, comandi e minigiochi
 - `disegni.js`: tutta la grafica in stile cartone (animali, accessori, luoghi, meteo)
 - `suoni.js`: suoni creati al momento dal telefono, senza file audio
+- `compat.js`: funzioni mancanti nei browser meno recenti e messaggio se qualcosa si rompe
 - `rete.js`: salvataggi, piazza dal vivo e meteo
 - `prova.js`: tre amici finti per provare la piazza, attivi solo con `?prova` (lì la piazza vera è spenta)
-- `supabase.js`: libreria Supabase (licenza MIT, in `supabase.LICENSE.txt`)
+- `supabase.js`: libreria Supabase, convertita con esbuild per i browser meno recenti (licenza MIT, in `supabase.LICENSE.txt`)
 
 Meteo: [Open-Meteo](https://open-meteo.com/), CC BY 4.0, gratuito per uso non commerciale.

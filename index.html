@@ -21,7 +21,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;co
 h1{margin:0;font:800 34px/1.05 "Baloo 2",system-ui,sans-serif;overflow-wrap:anywhere}
 #age{display:block;white-space:nowrap;font-size:15px;line-height:1.2}
 #screen{position:relative;align-self:start;width:100%;max-width:max(200px,48vh);max-width:max(200px,48dvh);justify-self:center;border-radius:26px;background:var(--ink);padding:10px;box-shadow:0 8px 0 var(--deep)}
-canvas{display:block;width:100%;aspect-ratio:8/7;border-radius:17px;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+canvas{display:block;width:100%;height:auto;aspect-ratio:8/7;border-radius:17px;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #riga{display:grid;grid-template-columns:1fr 52px;gap:8px}#suono{background:var(--card);padding:0;display:grid;place-items:center;box-shadow:none}#suono svg{width:30px;height:30px}#suono[aria-pressed=true] .off,#suono[aria-pressed=false] .on{display:none}
 #pad{height:140px;border-radius:22px;border:3px dashed #ffd9cf;color:#fff;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;padding:0 16px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}#pad[hidden]{display:none}#pad svg{width:96px;height:28px}#pad.uno svg{display:none}
 #msg{margin:0;height:56px;font-size:15px;line-height:1.2;display:grid;place-items:center;text-align:center;background:var(--card);border-radius:14px;padding:0 10px;font-weight:800}
@@ -48,7 +48,7 @@ footer button[aria-pressed=true]{background:var(--ink);color:#fff}
 #quest{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px 10px 16px;font-size:14px;line-height:1.25}
 #quest strong{font-size:16px}#quest i{height:8px;border-radius:4px;background:#ecd5b4;overflow:hidden;grid-column:1/-1}#quest b{display:block;height:100%;background:#5a3a8c}#quest button{grid-row:1/3;grid-column:2;padding:0 14px;font-size:14px;box-shadow:none}
 dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:16px;width:min(560px,calc(100% - 24px));max-height:88%}dialog::backdrop{background:rgba(40,8,14,.7)}
-.testa{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}.testa h2{margin:0}.testa button{padding:0 16px}dialog p{margin:0 0 12px}.due{display:grid;gap:10px}#nuno{background:#fff}
+.testa{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}.testa h2{margin:0}.testa button{padding:0 16px}dialog p{margin:0 0 12px}dialog:not([open]){display:none}dialog.vecchio[open]{display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9;overflow:auto;box-shadow:0 0 0 100vmax rgba(40,8,14,.7)}.guasto{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;margin:0;padding:12px 16px;border-radius:14px;background:#fff;color:#4a1d22;border:3px solid #c4232b;font-size:14px;overflow-wrap:anywhere}.due{display:grid;gap:10px}#nuno{background:#fff}
 #lista{display:grid;gap:8px}#lista h3{margin:8px 0 0;font-size:16px}#lista div{display:grid;grid-template-columns:56px 1fr auto;gap:4px 12px;align-items:center;background:#fff;border-radius:14px;padding:6px 10px 6px 6px;font-size:14px;line-height:1.25}
 #lista canvas{width:56px;height:56px;border-radius:10px;background:#a5e2ea}#lista strong{display:block;font-size:16px;overflow-wrap:anywhere}#lista button{min-width:104px;padding:0 12px;font-size:14px}.tasti{display:grid;gap:8px}#lista .tasti{grid-template-columns:auto;gap:8px;padding:0;background:none}#lista button.gioca{background:#7fd0a0}#lista button.si{background:#c4232b;color:#fff}
 #items{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
@@ -87,7 +87,7 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 #medals svg{width:36px;height:36px;grid-row:span 2}
 #medals li:not(.on) svg{filter:grayscale(1);opacity:.35}
 #medals strong{font-size:15px;font-weight:800}
-#name{position:absolute;inset:auto 22px 22px;display:flex;gap:8px;background:var(--card);padding:10px;border-radius:16px}
+#name{position:absolute;left:22px;right:22px;bottom:22px;display:flex;gap:8px;background:var(--card);padding:10px;border-radius:16px}
 #name[hidden]{display:none}
 #name input{flex:1;border:2px solid var(--ink);border-radius:10px;padding:8px 10px;background:#fff}
 #name button{padding:0 16px}
@@ -133,13 +133,14 @@ h2{margin:0 0 10px;font:800 24px/1.1 "Baloo 2",system-ui,sans-serif}
 <dialog id="shop" aria-labelledby="st"><div class="testa"><h2 id="st">Negozio</h2><button id="sx">Chiudi</button></div><p><strong id="sm"></strong> Si guadagnano con le missioni e i giochi delle feste. Non si paga mai con soldi veri.</p><div id="items"></div></dialog>
 <dialog id="pers" aria-labelledby="pt"><div class="testa"><h2 id="pt">Personaggi</h2><button id="px">Chiudi</button></div><p>Chi è a riposo ti aspetta: non cresce e non gli viene fame. Chi cancelli non si può recuperare.</p><div id="lista"></div></dialog>
 <dialog id="nuovo" aria-labelledby="nut"><h2 id="nut">Nuovo personaggio</h2><p id="nup"></p><div class="due"><button id="nusi"></button><button id="nuno"></button></div></dialog>
-<script src="regole.js?v=18"></script>
-<script src="config.js?v=18"></script>
-<script src="supabase.js"></script>
-<script src="rete.js?v=18"></script>
-<script src="prova.js?v=18"></script>
-<script src="suoni.js?v=18"></script>
-<script src="disegni.js?v=18"></script>
+<script src="compat.js?v=19"></script>
+<script src="regole.js?v=19"></script>
+<script src="config.js?v=19"></script>
+<script src="supabase.js?v=19"></script>
+<script src="rete.js?v=19"></script>
+<script src="prova.js?v=19"></script>
+<script src="suoni.js?v=19"></script>
+<script src="disegni.js?v=19"></script>
 <script>
 {
 const R=window.Regole,$=i=>document.getElementById(i),KEY='cucciolo-v1';
@@ -159,18 +160,20 @@ $('places').innerHTML=Object.entries(R.LUOGHI).map(([k,l])=>`<button data-l="${k
 $('needs').innerHTML=Object.keys(NL).map(k=>`<div id="n-${k}"><span>${NL[k]}</span><span></span><i><b></b></i></div>`).join('');
 
 const say=(t,ms=2600)=>{if(t){msg=t;msgEnd=Date.now()+ms;ui()}};
-let stamp=0,cloudAt=0,leaving=false;
+// stamp: ultimo salvataggio. agito: ultima cosa fatta da chi gioca; tra due telefoni vale il più recente,
+// così un telefono rimasto aperto o riaperto dopo giorni non copre i progressi fatti sull'altro.
+let stamp=0,cloudAt=0,leaving=false,agito=0,mandato=0;
 function save(force){
   if(leaving)return;
   saved=Date.now();
   if(!force&&s.fase=='uovo'&&!s.crepe&&!stamp)return;
   stamp=saved;
-  try{localStorage.setItem(KEY,JSON.stringify({s,t:stamp}))}catch{}
-  if(save2&&!document.hidden&&(force||saved-cloudAt>15000)){cloudAt=saved;save2({s,t:stamp})}
+  try{localStorage.setItem(KEY,JSON.stringify({s,t:stamp,a:agito}))}catch{}
+  if(save2&&!document.hidden&&(force||agito!==mandato&&saved-cloudAt>15000)){cloudAt=saved;mandato=agito;save2({s,t:stamp,a:agito})}
 }
 function load(d){
   if(!d)try{d=JSON.parse(localStorage.getItem(KEY))}catch{}
-  if(d&&d.s&&d.s.v===1){had=true;stamp=d.t;const m=(Date.now()-d.t)/6e4;s=R.advance(R.aggiorna(d.s),m);if(m>30&&s.fase!='uovo')say('Bentornato! '+R.hint(s),5000)}
+  if(d&&d.s&&d.s.v===1){had=true;stamp=d.t;agito=d.a||d.t;const m=(Date.now()-d.t)/6e4;s=R.advance(R.aggiorna(d.s),m);if(m>30&&s.fase!='uovo')say('Bentornato! '+R.hint(s),5000)}
 }
 const STAGE={neonato:'neonato',bambino:'bambino',ragazzo:'ragazzo',fiore:'adulto radioso',cactus:'adulto vivace'};
 const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
@@ -213,7 +216,7 @@ const SUONO={mangia:'mangia',pulisci:'pulito',cura:'cura',compra:'moneta',indoss
 const suono=k=>Suoni.suona(k=='dormi'?s.dorme?'nanna':'sveglia':k=='tocca'?s.fase=='uovo'?'crepa':'nascita':SUONO[k]),verso=()=>Suoni.suona('verso',s);
 const suonoUi=()=>{$('suono').setAttribute('aria-pressed',Suoni.acceso);$('suono').setAttribute('aria-label','Suoni')};
 $('suono').onclick=()=>{const on=Suoni.cambia();suonoUi();if(on)Suoni.suona('presa');say(on?'Suoni accesi.':'Suoni spenti.')};suonoUi();
-function act(k,v,x){const[n,t,ok]=R.act(s,k,v,x),pieno=n.cresciOggi>=R.AL_GIORNO&&n.crescita!==s.crescita;s=n;if(ok)suono(k);say(pieno?`${t} Per oggi ${s.nome} è cresciuto abbastanza.`.trim():t,pieno?5000:undefined);medals();save(ok);ui();return ok}
+function act(k,v,x){const[n,t,ok]=R.act(s,k,v,x),pieno=n.cresciOggi>=R.AL_GIORNO&&n.crescita!==s.crescita;s=n;if(ok){agito=Date.now();suono(k)}say(pieno?`${t} Per oggi ${s.nome} è cresciuto abbastanza.`.trim():t,pieno?5000:undefined);medals();save(ok);ui();return ok}
 
 // Piazza: chi ha il gioco aperto adesso. Solo gesti, nessun testo libero oltre al nome.
 let pannello='',sfida=null;const coda=[],detto=new Map(),zitti=new Map();
@@ -578,7 +581,7 @@ function questUi(){
 function questTick(){
   if(game||mode||sfida)return;
   const[n,ev,x]=R.quest(s,{ora:Date.now(),piazza:others().length>0,festa:feste().length>0,caso:Math.random()});
-  if(!ev)return;s=n;
+  if(!ev)return;s=n;if(ev=='fatta')agito=Date.now();
   if(ev=='fatta'){Suoni.suona('moneta');say(`Missione compiuta: +${x.premio} monete!`,4500);burst('coin',square?square.x:64,56,12)}else say(`Nuova missione: ${x.testo.toLowerCase()}.`,4500);
   medals();save(true);ui();
 }
@@ -596,7 +599,7 @@ $('bshop').onclick=()=>{shopUi();$('shop').showModal()};
 $('sx').onclick=()=>$('shop').close();
 // Cambia il cucciolo in gioco: n è lo stato dopo lo scambio, il nuovo uovo o la cancellazione
 function entra(n){
-  s=n;game=mode=null;menu=false;square=null;tell();msgEnd=0;fast=false;save(true);ui();$('menu').scrollTop=0;
+  s=n;agito=Date.now();game=mode=null;menu=false;square=null;tell();msgEnd=0;fast=false;save(true);ui();$('menu').scrollTop=0;
 }
 const vacanzieri=()=>feste().map(f=>f.id);
 // Nuovo personaggio: prima si dice che fine fa quello in gioco
@@ -626,7 +629,7 @@ function persUi(){
   if(egg)testo('p',s.riposo.length?'C’è un uovo. Se scegli un altro cucciolo, l’uovo lo lasci.':'C’è un uovo: nessun personaggio da cancellare.');
   else riga({specie:s.specie,fase:s.fase,colore:s.colore,peso:s.peso},s.nome||'Senza nome',`${R.SPECIE[s.specie]}, ${STAGE[s.fase]}. Se lo cancelli ${s.riposo.length?`entra ${s.riposo[0].nome}`:'ricominci da un uovo'}.`,()=>{entra(R.elimina(s,undefined,vacanzieri()));$('pers').close()});
   if(s.riposo.length)testo('h3','A riposo');
-  s.riposo.forEach((c,i)=>riga({specie:c.specie,fase:c.fase,colore:c.colore,peso:c.peso},c.nome,`${R.SPECIE[c.specie]}, ${STAGE[c.fase]}`,()=>{s=R.elimina(s,i);save(true);ui();persUi()},()=>{entra(R.scambia(s,i));$('pers').close();say(`Bentornato, ${s.nome}!`)}));
+  s.riposo.forEach((c,i)=>riga({specie:c.specie,fase:c.fase,colore:c.colore,peso:c.peso},c.nome,`${R.SPECIE[c.specie]}, ${STAGE[c.fase]}`,()=>{s=R.elimina(s,i);agito=Date.now();save(true);ui();persUi()},()=>{entra(R.scambia(s,i));$('pers').close();say(`Bentornato, ${s.nome}!`)}));
   testo('h3','Nell’album');
   if(!s.album.length)testo('p','Ancora nessuno: ci entrano i personaggi diventati adulti.');
   for(const f of s.album){
@@ -674,11 +677,11 @@ cv.onpointerdown=e=>{
   if(game){if(guidato()){cv.setPointerCapture(e.pointerId);sposta(e,cv)}return}
   if(square){square.to=Math.max(12,Math.min(116,x*128));tell();return}
   if(s.fase=='uovo'){if(act('tocca')&&s.fase!='uovo')burst('spark',64,74,14);return}
-  if(!s.dorme){burst('heart',64,56,2);verso();if(s.nome){s=R.act(s,'coccola')[0];ui()}}
+  if(!s.dorme){burst('heart',64,56,2);verso();if(s.nome){s=R.act(s,'coccola')[0];agito=Date.now();ui()}}
 };
 addEventListener('keydown',e=>{if(!game||e.target.tagName=='INPUT')return;if(game.cards){const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];if(d){e.preventDefault();game.sel=(Math.max(0,game.sel)+(game.sel<0?0:d)+12)%12}return}if(game.kind=='corsa')return;if(e.key=='ArrowLeft')game.to=Math.max(14,game.x-26);if(e.key=='ArrowRight')game.to=Math.min(114,game.x+26)});
 cv.tabIndex=0;cv.onkeydown=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(mode){mode.k=='bagno'?rub(64,75,20):squash(0);return}if(game&&game.kind=='consegne'){lascia();return}if(game&&game.kind=='palle'){tira(64,110);return}if(game&&siTocca()){const i=game.st.findIndex(o=>!o.bad);if(i>=0)take(i);return}if(game){if(game.cards)flip(game.sel);if(game.kind=='palla'&&game.by>45)kick(game.bx+(game.bx-64)*.12);if(game.kind=='corsa')jump();return}if(s.fase=='uovo')act('tocca')}};
-$('name').onsubmit=e=>{$('menu').scrollTop=0;e.preventDefault();const n=$('nome').value.trim();if(!n)return;s={...s,nome:n};$('nome').value='';verso();say(`Ciao, ${n}!`);save(true);tell();ui()};
+$('name').onsubmit=e=>{$('menu').scrollTop=0;e.preventDefault();const n=$('nome').value.trim();if(!n)return;s={...s,nome:n};agito=Date.now();$('nome').value='';verso();say(`Ciao, ${n}!`);save(true);tell();ui()};
 $('fast').onclick=()=>{fast=!fast;say(fast?'Un secondo vale dieci minuti.':'Il tempo torna normale.')};
 
 // Disegno: la grafica sta in disegni.js, qui si decide cosa mostrare
@@ -764,6 +767,8 @@ function label(tags){
 }
 let f0=0;
 function frame(f){
+  // Si prenota subito il prossimo: un fotogramma andato male non ferma il gioco
+  requestAnimationFrame(frame);
   const dt=Math.min(3,(f-f0)/16.7||1),sc=scene();f0=f;
   let tags=[];
   if(mode&&mode.k=='germi')D.germs(mode.g.map(g=>[...germAt(g),g.c]));
@@ -787,7 +792,6 @@ function frame(f){
   }
   label(tags);
   fx=fx.filter(o=>{o.y-=o.v*dt;o.l-=.018*dt;c.globalAlpha=Math.max(0,Math.min(1,o.l*2));D[o.kind=='spark'?'star':o.kind](o.x,o.y,.8);c.globalAlpha=1;return o.l>0});
-  requestAnimationFrame(frame);
 }
 function tick(){
   const n=Date.now(),m=(n-last)/6e4;last=n;
@@ -801,13 +805,16 @@ function online(){
   room=Rete.piazza();
   if(room){room.onPeers(hear);room.onMessaggio(ricevi);tell()}
   const db=Rete.salvataggio;if(!db)return;
-  const pull=async()=>{const d=await db.leggi();if(d&&(!had||d.t>stamp)){load(d);last=Date.now();medals();ui()}};
+  // Prima si legge, poi si scrive. Un tocco dato nei primi secondi, mentre si legge, non conta come progresso
+  const pull=async(da,prima)=>{const d=await db.leggi();if(d&&(!had||(d.a||d.t)>(Date.now()-da<10000?prima:agito))){load(d);last=Date.now();medals();ui()}};
   let busy=false,wait=null;
   // Una scrittura alla volta: se ne arriva un'altra nel frattempo, parte dopo l'ultima
   const write=async d=>{if(busy){wait=d;return}busy=true;try{await db.scrivi(d)}catch{}busy=false;if(wait){const n=wait;wait=null;write(n)}};
-  const go=async()=>{try{await pull();save2=write;had=true;save(true)}catch{setTimeout(go,15000)}};
+  let giro=0;
+  const go=()=>{const io=++giro,da=Date.now(),prima=agito;save2=null;
+    const prova=async()=>{try{await pull(da,prima);if(io!=giro)return;save2=write;had=true;save(true)}catch{if(io==giro)setTimeout(()=>{if(io==giro)prova()},15000)}};prova()};
   go();
-  addEventListener('visibilitychange',()=>{if(!document.hidden&&save2){const f=save2;save2=null;pull().catch(()=>{}).then(()=>{save2=f})}});
+  addEventListener('visibilitychange',()=>{if(!document.hidden)go()});
 }
 // Meteo reale: si chiede la posizione solo dopo un tocco, poi ci si ricorda della scelta
 async function realWeather(){
@@ -821,7 +828,7 @@ setInterval(()=>{let on;try{on=localStorage.getItem('cucciolo-meteo')}catch{}if(
 $('try').hidden=$('fast').hidden=!new URLSearchParams(location.search).has('prova');
 $('cod').hidden=!Rete.attiva;$('cc').textContent=Rete.codice();
 $('copy').onclick=()=>navigator.clipboard.writeText(Rete.codice()).then(()=>put($('copy'),'Copiato')).catch(()=>{});
-$('cf').onsubmit=async e=>{e.preventDefault();const c=$('ci').value.trim().toLowerCase();
+$('cf').onsubmit=async e=>{e.preventDefault();$('ci').blur();const c=$('ci').value.trim().toLowerCase();
   if(!Rete.valido(c)){say('Il codice ha 20 lettere e numeri.');return}
   try{const d=await Rete.salvataggio.leggi(c);if(!d){say('Codice non trovato.');return}
     save2=null;Rete.usaCodice(c);localStorage.setItem(KEY,JSON.stringify(d));stamp=0;leaving=true;location.reload()}catch{say('Non riesco a collegarmi, riprova.')}};
