@@ -33,6 +33,11 @@
     el.addEventListener('touchmove', manda('onpointermove'), { passive: false });
   });
 
+  // iPhone e iPad non guardano "user-scalable=no": il pizzico si ferma qui
+  var fermo = function (e) { if (e.cancelable !== false) e.preventDefault(); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (n) { document.addEventListener(n, fermo, { passive: false }); });
+  document.addEventListener('touchmove', function (e) { if (e.touches.length > 1) fermo(e); }, { passive: false });
+
   // Se qualcosa si rompe lo si dice, invece di lasciare il gioco fermo senza spiegazioni
   var detto = false;
   window.addEventListener('error', function (e) {
