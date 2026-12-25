@@ -7,8 +7,11 @@
   // Variazione all'ora, da sveglio e nel sonno
   const RATE = {
     sveglio: { fame: -8, gioia: -7, energia: -6, pulizia: -4 },
-    dorme: { fame: -4, gioia: -2, energia: 14, pulizia: -2 }
+    dorme: { fame: -4, gioia: -2, energia: 40, pulizia: -2 }
   };
+  // Malattie: in media una ogni 48 ore passate a casa, ogni 16 all'aperto. Finché non lo si cura resta malato
+  // e sporca più spesso: un bisogno ogni 2 ore invece di 5, e la pulizia cala al doppio della velocità.
+  const SALUTE_CASA = 48 * H, ALL_APERTO = 3, SPORCA = { sano: 5 * H, malato: 2 * H };
   // Si cresce solo giocando e accudendo, mai col passare delle ore. Punti necessari per ogni età,
   // con un massimo al giorno: servono almeno 8 giorni di gioco per arrivare adulti.
   const ETA = { neonato: 0, bambino: 10, ragazzo: 35, adulto: 80 }, AL_GIORNO = 10;
@@ -209,7 +212,7 @@
 
   function create() {
     return { v: 1, nome: '', specie: 'gatto', colore: '', peso: 0, luogo: 'prato', fase: 'uovo', crepe: 0, eta: 0, crescita: 0, cresciOggi: 0, giorno: '', fame: 70, gioia: 70, energia: 85,
-      pulizia: 90, salute: 100, dorme: false, bisogni: 0, prossimo: 4 * H, cura: 70, stelle: 0, record: 0, conta: {}, badge: [], album: [],
+      pulizia: 90, salute: 100, dorme: false, bisogni: 0, prossimo: 4 * H, malato: false, alMale: SALUTE_CASA, cura: 70, stelle: 0, record: 0, conta: {}, badge: [], album: [],
       monete: 0, armadio: [], indosso: {}, missione: null, prossimaMissione: 0, ultima: '',
       neve: 0, pupazzo: { sett: '', id: '', n: 0, premio: false }, riposo: [], riposoVivo: true };
   }
@@ -251,7 +254,7 @@
   }
   // Più cuccioli: uno è in gioco, gli altri sono in "riposo": non crescono, ma fame, energia e pulizia cambiano per tutti. Qui i dati che sono di ciascuno
   const MAX_CUCCIOLI = 6;
-  const SUOI = ['nome', 'specie', 'colore', 'peso', 'fase', 'crepe', 'eta', 'crescita', 'cresciOggi', 'giorno', 'fame', 'gioia', 'energia', 'pulizia', 'salute', 'dorme', 'bisogni', 'prossimo', 'cura'];
+  const SUOI = ['nome', 'specie', 'colore', 'peso', 'fase', 'crepe', 'eta', 'crescita', 'cresciOggi', 'giorno', 'fame', 'gioia', 'energia', 'pulizia', 'salute', 'dorme', 'bisogni', 'prossimo', 'malato', 'alMale', 'cura'];
   const suoi = s => SUOI.reduce((n, k) => ({ ...n, [k]: s[k] }), {});
   const posto = s => s.riposo.length < MAX_CUCCIOLI - 1;
   // Quello in gioco va a riposo e arriva un uovo
@@ -271,15 +274,18 @@
     return s.riposo.length ? { ...s, ...s.riposo[0], riposo: s.riposo.slice(1) } : restart(s, feste);
   }
 
-  function step(s, m) {
+  function step(s, m, fuori) {
     const r = RATE[s.dorme ? 'dorme' : 'sveglio'], h = m / H;
     for (const k of NEEDS) s[k] = clamp(s[k] + r[k] * h);
-    s.pulizia = clamp(s.pulizia - s.bisogni * 4 * h);
+    s.pulizia = clamp(s.pulizia - s.bisogni * 4 * h + (s.malato ? r.pulizia * h : 0));
     s.eta += m;
     s.prossimo -= m;
-    if (s.prossimo <= 0) { s.bisogni = Math.min(3, s.bisogni + 1); s.prossimo = 5 * H; }
+    if (s.prossimo <= 0) { s.bisogni = Math.min(3, s.bisogni + 1); s.prossimo = s.malato ? SPORCA.malato : SPORCA.sano; }
     const trascurati = NEEDS.filter(k => s[k] < 15).length;
     s.salute = clamp(s.salute + (trascurati ? -3 * trascurati : 3) * h);
+    if (!s.malato) s.alMale -= m * (fuori ? ALL_APERTO : 1);
+    if (!s.malato && (s.alMale <= 0 || s.salute < 40)) { s.malato = true; s.prossimo = Math.min(s.prossimo, 20); }
+    if (s.malato) s.salute = Math.min(s.salute, 35);
     const media = NEEDS.reduce((a, k) => a + s[k], 0) / 4;
     s.cura += (media - s.cura) * Math.min(1, h / 24);
     if (s.dorme && s.energia >= 100) s.dorme = false;
@@ -290,17 +296,18 @@
   }
 
   // Fa passare i minuti indicati. Un'assenza conta al massimo tre giorni.
-  function advance(state, minutes) {
-    const passa = c => {
+  // In piazza si sta all'aperto; chi è a riposo sta a casa.
+  function advance(state, minutes, inPiazza) {
+    const passa = (c, fuori) => {
       const s = { ...c };
       if (s.fase === 'uovo') return s;
       let left = Math.max(0, Math.min(minutes, 72 * H));
-      while (left > 0) { const m = Math.min(5, left); step(s, m); left -= m; }
+      while (left > 0) { const m = Math.min(5, left); step(s, m, fuori); left -= m; }
       return s;
     };
-    const s = passa(state);
+    const s = passa(state, !!inPiazza || state.luogo !== 'casa');
     // Prima chi era a riposo restava fermo: a quei cuccioli il tempo già passato non si conta
-    if (s.riposoVivo) s.riposo = s.riposo.map(passa); else s.riposoVivo = true;
+    if (s.riposoVivo) s.riposo = s.riposo.map(c => passa(c, false)); else s.riposoVivo = true;
     return s;
   }
 
@@ -406,7 +413,7 @@
     }
     if (what === 'cura') {
       if (s.salute >= 70) return [s, `${n} sta bene, non serve curarlo.`, false];
-      s.salute = clamp(s.salute + 40); s.gioia = clamp(s.gioia - 8); segna('cura');
+      s.salute = Math.max(75, clamp(s.salute + 40)); s.malato = false; s.alMale = SALUTE_CASA * (.7 + Math.random() * .6); s.prossimo = Math.max(s.prossimo, SPORCA.sano); s.gioia = clamp(s.gioia - 8); segna('cura');
       return [s, 'Germi spariti: ora sta meglio.', true];
     }
     if (what === 'ricevi') {
