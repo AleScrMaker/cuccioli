@@ -530,12 +530,13 @@
   };
   // Sfondo che scorre nei giochi di guida
   function percorso(gioco, s, notte) {
-    const giro = (base, passo = 340) => ((base - s * U) % passo + passo) % passo - 30;
+    // Tutto scorre dall'alto verso il basso: il dito sta sotto e non copre quello che arriva
+    const giro = (base, passo = 340) => (base + s * U) % passo - 30;
     const fondo = (a, b) => { const g = c.createLinearGradient(0, 0, 0, 280); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, 0, 320, 280); };
     if (gioco === 'slitta') { fondo('#ffffff', '#dcedf7'); for (let i = 0; i < 14; i++) alpha(.8, () => E((i * 97 + 20) % 320, giro(i * 71), 22, 5, '#c9deec')); for (let i = 0; i < 6; i++) for (const x of [6, 314]) at(x, giro(i * 57 + (x > 9 ? 28 : 0)), 1.2, () => { lw = 3; THING.abete(); lw = 5; }); }
     if (gioco === 'canoa') { fondo('#6cc0e4', '#4aa5d3'); for (let i = 0; i < 14; i++) L(`M${50 + (i * 73) % 210} ${giro(i * 61).toFixed(1)}q9 -7 18 0t18 0`, '#bfe6f5', 3); c.fillStyle = '#d59a4c'; c.fillRect(0, 0, 26, 280); c.fillRect(294, 0, 26, 280); for (let i = 0; i < 7; i++) for (const x of [6, 314]) E(x, giro(i * 49 + (x > 9 ? 24 : 0)), 23, 21, ['#e0743b', '#ffc93a', '#d9583b'][i % 3], 3); }
     if (gioco === 'sottomarino') { fondo('#4cc3dd', '#1d6fae'); alpha(.12, () => { P('M40 0H90L30 280H-40ZM160 0H220L200 280H110ZM280 0H330L360 280H270Z', '#ffffff'); }); for (let i = 0; i < 16; i++) alpha(.6, () => E((i * 67 + 14) % 320, giro(i * 53), 3 + i % 4 * 2, 3 + i % 4 * 2, null, 0) || (c.strokeStyle = '#e6fbff', c.lineWidth = 2, c.stroke())); for (let i = 0; i < 5; i++) for (const x of [4, 316]) { const y = giro(i * 68 + (x > 9 ? 34 : 0)), d = `M${x} ${(y + 34).toFixed(1)}q-14 -18 0 -34t0 -34`; L(d, K, 11); L(d, '#3fae6a', 6); } }
-    if (gioco === 'mongolfiera') { fondo('#5cc3ec', '#d5f1fa'); for (let i = 0; i < 7; i++) alpha(.85, () => cloud((i * 113 + 30) % 330, 280 - giro(i * 49), .6 + i % 3 * .25, '#ffffff')); }
+    if (gioco === 'mongolfiera') { fondo('#5cc3ec', '#d5f1fa'); for (let i = 0; i < 7; i++) alpha(.85, () => cloud((i * 113 + 30) % 330, giro(i * 49), .6 + i % 3 * .25, '#ffffff')); }
     if (notte) alpha(.38, () => { c.fillStyle = '#27306a'; c.fillRect(0, 0, 320, 280); });
   }
   // Mezzo di trasporto: prima la parte dietro al cucciolo, poi quella davanti

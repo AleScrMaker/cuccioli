@@ -15,6 +15,7 @@ Quando cambi un file `.js`, aumenta il numero `?v=` in `index.html`: così i tel
 - `regole.js`: regole del gioco, senza grafica (anche missioni, prezzi degli accessori e date delle feste)
 - `index.html`: schermate, comandi e minigiochi
 - `disegni.js`: tutta la grafica in stile cartone (animali, accessori, luoghi, meteo)
+- `suoni.js`: suoni creati al momento dal telefono, senza file audio
 - `rete.js`: salvataggi, piazza dal vivo e meteo
 - `prova.js`: tre amici finti per provare la piazza, attivi solo con `?prova` (lì la piazza vera è spenta)
 - `supabase.js`: libreria Supabase (licenza MIT, in `supabase.LICENSE.txt`)
