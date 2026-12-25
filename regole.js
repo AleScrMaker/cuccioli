@@ -7,7 +7,7 @@
   // Variazione all'ora, da sveglio e nel sonno
   const RATE = {
     sveglio: { fame: -8, gioia: -7, energia: -6, pulizia: -4 },
-    dorme: { fame: -4, gioia: -2, energia: 40, pulizia: -2 }
+    dorme: { fame: -4, gioia: -2, energia: 80, pulizia: -2 }
   };
   // Malattie: in media una ogni 48 ore passate a casa, ogni 16 all'aperto. Finché non lo si cura resta malato
   // e sporca più spesso: un bisogno ogni 2 ore invece di 5, e la pulizia cala al doppio della velocità.
