@@ -254,7 +254,8 @@ window.Passatempi = (function () {
     function indice() { const d = crea('div', '', 'calscelte'); Object.keys(GIOCHI).forEach(k => d.append(bottone(GIOCHI[k][0], GIOCHI[k][1]))); pagina('Giochi tranquilli', crea('p', 'Senza fretta e senza stancarsi.'), d); }
     apri = k => { (GIOCHI[k] ? GIOCHI[k][1] : indice)(); f.showModal(); f.scrollTop = 0; };
     $('calx').onclick = () => f.close();
-    f.addEventListener('close', () => { corpo.innerHTML = ''; });
+    // L'evento arriva un attimo dopo: se nel frattempo è stata riaperta, non si svuota
+    f.addEventListener('close', () => { if (!f.open) corpo.innerHTML = ''; });
     return { apri, giochi: Object.keys(GIOCHI).map(k => ({ id: k, titolo: GIOCHI[k][0] })) };
   }
   return { avvia, INDOVINELLI };
